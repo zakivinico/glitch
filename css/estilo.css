@@ -1,0 +1,19 @@
+@font-face{font-family:"Londrina Solid";font-weight:400;src:url(../fonts/londrina-400.ttf)}
+@font-face{font-family:"Londrina Solid";font-weight:900;src:url(../fonts/londrina-900.ttf)}
+@font-face{font-family:"Alegreya";font-weight:400 900;src:url(../fonts/alegreya.ttf)}
+html,body{margin:0;height:100%;background:#0f0c0b;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{touch-action:none;overscroll-behavior:none}
+#c{position:fixed;display:block;cursor:none;touch-action:none;background:#0f0c0b}
+#pad{display:none}
+#pad.on{display:block}
+#pad button{position:fixed;display:none;align-items:center;justify-content:center;margin:0;padding:0;border-radius:50%;border:3px solid #120e0d;color:#120e0d;background:var(--k);opacity:.88;font:400 17px "Londrina Solid","Arial Narrow",Arial,sans-serif;letter-spacing:.04em;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#pad button.v{display:flex}
+#pad #bQ{font-size:13px;letter-spacing:0}
+#pad button.d{opacity:1;transform:scale(.94)}
+#bF{--k:#8fc4b2;width:84px;height:84px;right:max(10px,env(safe-area-inset-right));bottom:14px}
+#bS{--k:#d24b2e;width:84px;height:84px;right:max(10px,env(safe-area-inset-right));bottom:108px}
+#bA{--k:#eec463;width:64px;height:64px;right:max(20px,env(safe-area-inset-right));bottom:204px}
+#bQ{--k:#a984a6;width:56px;height:56px;left:max(10px,env(safe-area-inset-left));top:10px;font-size:10px}
+#bP{--k:#e4d6b8;width:46px;height:46px;right:max(10px,env(safe-area-inset-right));top:10px}
+#bK{--k:#e4d6b8;width:64px;height:46px;border-radius:12px;right:max(10px,env(safe-area-inset-right));bottom:14px}
+@media (orientation:portrait){#bF{bottom:60px}#bS{bottom:60px;right:108px}#bA{bottom:70px;right:206px}#bK{bottom:60px}}

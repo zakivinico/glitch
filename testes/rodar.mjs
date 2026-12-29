@@ -1,0 +1,18 @@
+/* node testes/rodar.mjs '<json de cenários>'  — cada cenário roda em um contexto isolado do Chrome, até 3 por vez */
+import{spawn}from'node:child_process';import{writeFileSync,mkdtempSync,readFileSync,createReadStream,existsSync,rmSync}from'node:fs';import{tmpdir}from'node:os';import{join,dirname}from'node:path';import{fileURLToPath}from'node:url';import{createServer}from'node:http';
+const here=dirname(fileURLToPath(import.meta.url)),root=join(here,'..');
+const srv=createServer((q,r)=>{const p=join(root,decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/,'/index.html'));if(!p.startsWith(root)||!existsSync(p)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':({mp3:'audio/mpeg',js:'text/javascript',css:'text/css',png:'image/png',ttf:'font/ttf',webmanifest:'application/manifest+json'})[p.split('.').pop()]||'text/html; charset=utf-8'});createReadStream(p).pipe(r)});
+await new Promise(k=>srv.listen(0,'127.0.0.1',k));const url=`http://127.0.0.1:${srv.address().port}/index.html#teste`;
+const exe=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',dir=mkdtempSync(join(tmpdir(),'glitch-'));
+const ch=spawn(exe,['--headless=new','--mute-audio','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+const ws=await new Promise((k,x)=>{let b='';ch.stderr.on('data',d=>{b+=d;const m=/ws:\/\/\S+/.exec(b);if(m)k(m[0])});setTimeout(()=>x(Error('chrome não abriu')),15000)});
+const s=new WebSocket(ws);await new Promise(k=>s.onopen=k);let id=0,bad=0;const w=new Map();s.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const[k,x]=w.get(m.id);w.delete(m.id);m.error?x(Error(m.error.message)):k(m.result)}else if(m.method==='Runtime.exceptionThrown'){const d=m.params.exceptionDetails;console.log('ERRO NA PÁGINA',d.exception?.description||d.text);bad++}};
+const cmd=(method,params={},sessionId)=>new Promise((k,x)=>{const i=++id;w.set(i,[k,x]);s.send(JSON.stringify({id:i,method,params,sessionId}))});
+const bot=readFileSync(join(here,'jornada.js'),'utf8'),list=JSON.parse(process.argv[2]);
+async function one([nome,o]){const{browserContextId}=await cmd('Target.createBrowserContext'),{targetId}=await cmd('Target.createTarget',{url,browserContextId,newWindow:true}),{sessionId}=await cmd('Target.attachToTarget',{targetId,flatten:true});await cmd('Runtime.enable',{},sessionId);
+  const ev=x=>cmd('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true},sessionId);
+  for(let t=0;;t++){let k;try{k=(await ev(`!!window.__g&&document.readyState==='complete'`)).result.value}catch{}if(k)break;if(t>80)throw Error('a página não carregou');await new Promise(r=>setTimeout(r,100))}
+  await ev(bot);const r=await ev(typeof o==='string'?`(async()=>{${o}})()`:`T_.run(${JSON.stringify(o)})`);const v=r.exceptionDetails?{EXCECAO:r.exceptionDetails.exception?.description}:r.result.value;
+  if(v&&v.png){writeFileSync(v.arq,Buffer.from(v.png.split(',')[1],'base64'));v.png='salvo'}if(!v||v.EXCECAO||v.erro)bad++;console.log(nome,JSON.stringify(v));await cmd('Target.disposeBrowserContext',{browserContextId})}
+const lim=setTimeout(()=>{console.log('TEMPO ESGOTADO, falta:',q.map(x=>x[0]).join(' ')||'terminar os que estavam rodando');ch.kill();process.exit(1)},(+process.env.LIMITE||150)*1000);lim.unref();
+const q=[...list];try{await Promise.all([0,1,2].map(async()=>{while(q.length)await one(q.shift())}))}finally{try{await Promise.race([cmd('Browser.close'),new Promise(r=>setTimeout(r,1500))])}catch{}srv.close();s.close();setTimeout(()=>{try{rmSync(dir,{recursive:true,force:true})}catch{}process.exit(bad?1:0)},800)}

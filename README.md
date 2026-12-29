@@ -1,0 +1,47 @@
+# GLITCH
+
+*Três selos, uma cidade parada, uma faísca.*
+
+Jogo de ação com história, em português, que roda no navegador. Visual de xilogravura de cordel, luz de lamparina.
+
+![Título do GLITCH](docs/titulo.png)
+
+## A história
+
+Em Lúmen, luz é memória: cada lanterna guarda o nome de uma pessoa. Uma noite o céu trincou e entrou um barulho. Quem o ouve fica preso no último gesto que fez. O rei engoliu o barulho, trancou-se atrás de três selos e disse *já volto*. Isso faz trezentos anos.
+
+Você é uma faísca sem nome. Há três guardiões, dois enigmas no caminho e três finais.
+
+## Jogar no seu computador
+
+Precisa de um servidor local, porque o navegador não carrega tudo direto do disco:
+
+```
+python -m http.server 8123
+```
+
+Depois abra <http://localhost:8123>. Pelo menu do navegador dá para instalar como aplicativo. Sem internet o jogo continua funcionando, com trilha sintetizada no lugar das músicas.
+
+## Controles
+
+| Ação | Mouse e teclado | Toque |
+|---|---|---|
+| Mover a alma | mouse | arrastar o dedo |
+| Atirar | botão esquerdo ou Z | FOGO |
+| Escudo | botão direito ou X | ESCUDO |
+| Dom | espaço | DOM |
+| Trocar de dom | Q ou a roda | TROCAR |
+| Pular cena ou enigma | S | PULAR |
+| Pausa, som, tela cheia | P, M, F | botão II |
+
+## Pastas
+
+- `js/`: o jogo, sem etapa de compilação. A ordem dos arquivos está no `index.html`.
+- `music/`, `fonts/`: trilha e letras (autores em [LICENCAS.md](LICENCAS.md)).
+- `testes/`: um robô que joga do título aos créditos. Precisa de Node 22 e Chrome.
+
+```
+node testes/tudo.mjs
+```
+
+O salvamento fica no navegador de quem joga.

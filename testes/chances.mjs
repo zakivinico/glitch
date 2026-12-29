@@ -1,0 +1,8 @@
+/* node testes/chances.mjs [dif 0-2] — chance do robô vencer cada guardião em UMA tentativa, e o que mais o fere */
+import{spawnSync}from'node:child_process';import{dirname,join}from'node:path';import{fileURLToPath}from'node:url';
+const d=+(process.argv[2]??1),D=['suave','normal','cruel'][d],L=[];
+for(let i=0;i<3;i++)L.push([D+' guardião '+(i+1),`const g=__g,N=36,por={};let v=0,hp=0,tt=0;const lim=performance.now()+38000;let n=0;for(;n<N&&performance.now()<lim;n++){g.resetRun();g.G.soul={type:['chama','veu','eco'][n%3],diff:'${D}'};const pas=Object.keys(g.SK).filter(k=>!g.SK[k].act).sort(()=>Math.random()-.5);g.G.skills=pas.slice(0,${i});g.setDiff();g.G.talked=true;g.STAGES['b${i}'].go();g.step(130);T_.rest=false;let k=0,h=g.P.hp;
+ while(k++<18000&&g.F.state==='play'){const c=T_.dodge(),P=g.P;if(P.en<12)T_.rest=true;if(P.en>55)T_.rest=false;g.In.l=!T_.rest&&Math.abs(P.x-g.boss.x)<170;g.In.r=c>55&&P.en>8;const a=[g.boss.phase,g.haz.map(x=>x.k).filter((x,i,A)=>A.indexOf(x)===i).join('+'),g.lasers.length?'raio':'',g.eb.length?'proj':''].join(' ');g.step(1);if(g.P.hp<h){por[a]=(por[a]||0)+1}h=g.P.hp}
+ tt+=k/60;if(g.F.state==='choice'||g.F.state==='win'||g.F.state==='climax'||(g.F.state!=='dying'&&g.F.state!=='dead'&&g.boss.hp<g.boss.max*.2))v++;else hp+=g.boss.hp/g.boss.max}
+return{tentativas:n,vitorias:v,vidaRestanteQuandoPerde:+(hp/Math.max(1,n-v)).toFixed(2),seg:Math.round(tt/n),fere:Object.entries(por).sort((a,b)=>b[1]-a[1]).slice(0,7)}`]);
+const r=spawnSync(process.execPath,[join(dirname(fileURLToPath(import.meta.url)),'rodar.mjs'),JSON.stringify(L)],{stdio:'inherit'});process.exit(r.status);
