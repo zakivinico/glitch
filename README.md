@@ -1,7 +1,5 @@
 # GLITCH
 
-*Três selos, uma cidade parada, uma faísca.*
-
 Jogo de ação com história, em português, que roda no navegador. Visual de xilogravura de cordel, luz de lamparina.
 
 ![Título do GLITCH](docs/titulo.png)
@@ -29,10 +27,18 @@ Depois abra <http://localhost:8123>. Pelo menu do navegador dá para instalar co
 | Mover a alma | mouse | arrastar o dedo |
 | Atirar | botão esquerdo ou Z | FOGO |
 | Escudo | botão direito ou X | ESCUDO |
+| Clarão (anel de luz cheio) | E ou botão do meio | CLARÃO |
 | Dom | espaço | DOM |
 | Trocar de dom | Q ou a roda | TROCAR |
 | Pular cena ou enigma | S | PULAR |
 | Pausa, som, tela cheia | P, M, F | botão II |
+
+## A luta
+
+- Acertos e raspões fecham um **anel de luz** em volta da faísca. Cheio, ele vira o clarão: limpa a tela e atravessa o guardião.
+- Golpes no ponto fraco cansam o guardião. Quando o fio amarelo sob a vida dele se completa, ele **abre a guarda** por alguns segundos.
+- Erguer o escudo no último instante devolve o golpe.
+- Os vaga-lumes que você junta no caminho viram luz para a luta seguinte.
 
 ## Pastas
 

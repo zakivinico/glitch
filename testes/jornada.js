@@ -34,7 +34,7 @@ window.T_={
       else if(s==='fight'&&f==='play'){const c=this.dodge();const P=g.P;
         if(P.en<12)this.rest=true;if(P.en>55)this.rest=false;
         g.In.l=!this.rest&&Math.abs(P.x-g.boss.x)<170;g.In.r=c>55&&P.en>8;if(o.act&&n%7===0&&!this.rest&&P.en>45&&(c>50||o.god))g.In.key=true;if(o.act&&n%400===0)g.In.swap=true;
-        g.step(1)}
+        if(P.bl>=100&&n%9===0)g.In.burst=true;g.step(1)}
       else{g.In.click=(s==='intro'||(s==='fight'&&f==='win'))&&n%8===0;g.In.l=g.In.r=false;g.step(1)}
       if(n%25===0){g.render();frames++}
     }return{erro:'limite',n,mortes:g.G.deaths,en:Math.round(g.P.en),lock:g.P.lock,fios:g.threads.length,rest:this.rest,bossx:Math.round(g.boss?.x),px:Math.round(g.P.x),py:Math.round(g.P.y),eb:g.eb.length,combo:Math.round(g.G.combo),skills:g.G.skills.join(),alma:g.G.soul.type,cena:g.G.scene,estado:g.F.state,hp:g.boss&&g.boss.hp}},

@@ -226,7 +226,7 @@ function drawNail(hx,hy,ang,glow,t){
   ctx.restore()}
 
 const NAR_=0;
-function mkOrd(){return{id:0,name:'ORDÁLIO',sub:'O GUARDIÃO CARCOMIDO',col:C.orange,theme:0,music:'b1',max:380,hp:380,hpShow:0,x:480,y:172,t:0,phase:0,flash:0,mouth:0,enter:0,swing:0,phaseAt:[.66,.33],
+function mkOrd(){return{id:0,name:'ORDÁLIO',sub:'O GUARDIÃO CARCOMIDO',col:C.orange,theme:0,music:'b1',max:430,hp:430,hpShow:0,x:480,y:172,t:0,phase:0,flash:0,mouth:0,enter:0,swing:0,phaseAt:[.66,.33],
   update(dt){this.x=480+Math.sin(this.t*.7)*70;this.y=172+Math.sin(this.t*1.3)*9;this.swing=Math.max(0,this.swing-dt*1.6);
     if(Math.random()<dt*(3+this.phase*3))fx.push({k:0,x:this.x+rnd(-170,170),y:this.y+rnd(-20,120),vx:0,vy:rnd(40,90),life:.9,max:.9,col:C.orange,r:3})},
   hitTest(x,y){if(dist(x,y,this.x,this.y+62)<42)return 2;if(Math.abs(x-this.x)<180&&Math.abs(y-this.y)<125)return 1;return 0},
@@ -269,7 +269,7 @@ function mkOrd(){return{id:0,name:'ORDÁLIO',sub:'O GUARDIÃO CARCOMIDO',col:C.o
     if(ph>=2){ctx.moveTo(-2,-34);ctx.lineTo(14,-20);ctx.moveTo(-60,-62);ctx.lineTo(-44,-48)}
     ctx.stroke();dGlow(6,-100,20+Math.sin(t*3)*4+ph*6,C.orange,.9);ctx.restore();
     ctx.restore()},
-  attacks:[[a1_rain,a1_ring,a1_nail],[a1_scan,a1_ring,a1_rain,a1_nail],[a1_slam,a1_scan,a1_spiral,a1_nail,a1_rain]],
+  attacks:[[a1_rain,a1_ring,a1_nail],[a1_scan,a1_ring,a1_wall,a1_rain,a1_nail],[a1_slam,a1_scan,a1_spiral,a1_wall,a1_nail]],
   quips:['Tem uma lâmpada no meu peito. Quem foi que acendeu?','Se eu cair, me digam o que havia atrás do portão.'],
   idle:['Trezentos invernos. Contei nos dedos do ferro.','A ferrugem também é uma espécie de musgo.','Já passou alguém? Eu pisquei uma vez.','Meu irmão tocava sanfona. Disso eu lembro.'],
   retry:['Levanta. O chão daqui já tem dono.','Você cai bonito. Agora cai mais longe.','Também tropecei, no primeiro século.','Eu espero. É só o que eu sei fazer.'],
@@ -284,7 +284,7 @@ function mkOrd(){return{id:0,name:'ORDÁLIO',sub:'O GUARDIÃO CARCOMIDO',col:C.o
     {w:'ORDÁLIO',c:C.orange,p:.5,t:'Se encontrar alguém voltando, diga que eu esperei até a luz acabar.'},
     NAR('Você recebeu o *SELO DO PORTÃO*. Ainda está morno.')]}}
 
-function mkAlva(){return{id:1,name:'ALVA',sub:'A MARIPOSA CEGA',col:C.cyan,theme:1,music:'b2',max:520,hp:520,hpShow:0,x:480,y:175,t:0,phase:0,flash:0,open:1,glow:0,enter:0,ix:480,iy:175,phaseAt:[.66,.33],
+function mkAlva(){return{id:1,name:'ALVA',sub:'A MARIPOSA CEGA',col:C.cyan,theme:1,music:'b2',max:590,hp:590,hpShow:0,x:480,y:175,t:0,phase:0,flash:0,open:1,glow:0,enter:0,ix:480,iy:175,phaseAt:[.66,.33],
   update(dt){this.x=480+Math.sin(this.t*.5)*40;this.y=175+Math.sin(this.t*1.1)*8;
     const tg=(this.t%5.5)<.16?.12:1;this.open=lerp(this.open,tg,1-Math.exp(-25*dt))},
   hitTest(x,y){if(dist(x,y,this.ix,this.iy)<34)return 2;const a=(x-this.x)/205,c=(y-this.y)/105;return a*a+c*c<1?1:0},
@@ -323,7 +323,7 @@ function mkAlva(){return{id:1,name:'ALVA',sub:'A MARIPOSA CEGA',col:C.cyan,theme
     ctx.save();ctx.translate(ix,iy);ctx.rotate(Math.PI/4+Math.sin(t)*.05);ctx.fillStyle='#0f0c0b';ctx.fillRect(-26,-26,52,52);ctx.strokeStyle='#f1e6cd';ctx.lineWidth=2;ctx.strokeRect(-26,-26,52,52);ctx.restore();
     if(Math.sin(t*7)>.6){ctx.fillStyle=pick(RGB);ctx.fillRect(ix+rnd(-30,30),iy+rnd(-30,30),rnd(4,14),3)}
     ctx.restore();neon(C.cyan,4,eye);ctx.restore()},
-  attacks:[[a2_spiral,a2_fan],[a2_beams,a2_dead,a2_tears,a2_fan],[a2_rotor,a2_dead,a2_spiral,a2_tears,a2_beams]],
+  attacks:[[a2_spiral,a2_fan,a2_moths],[a2_beams,a2_dead,a2_tears,a2_fan,a2_moths],[a2_rotor,a2_dead,a2_spiral,a2_tears,a2_beams,a2_moths]],
   quips:['Não apague ainda. Eu estava quase vendo um rosto.','Está tão claro aqui dentro que perdi as mãos.'],
   idle:['Chegue perto. Eu também cheguei.','Cada vidro destes foi uma janela de alguém.','Você ouve? É a luz raspando as asas.','Eu sabia o nome de todas as cores. Sobrou branco.'],
   retry:['Shh. A primeira queimadura é a que ensina.','Você piscou. Que inveja.','Volte pela sombra. Ela tem corrimão.','Eu também achei que era só um vidro.'],
@@ -337,7 +337,7 @@ function mkAlva(){return{id:1,name:'ALVA',sub:'A MARIPOSA CEGA',col:C.cyan,theme
     {w:'ALVA',c:C.cyan,p:1.5,t:'Estavam atrás da lâmpada esse tempo todo.'},
     NAR('Você recebeu o *SELO DA LUZ*. Ele tem pó de asa nas bordas.')]}}
 
-function mkRei(){return{id:2,name:'O REI VAZIO',sub:'O ÚLTIMO SELO',col:'#a984a6',theme:2,music:'b3',max:700,hp:700,hpShow:0,x:480,y:122,t:0,phase:0,flash:0,enter:0,bsod:false,bsodT:0,phaseAt:[.66,.33],
+function mkRei(){return{id:2,name:'O REI VAZIO',sub:'O ÚLTIMO SELO',col:'#a984a6',theme:2,music:'b3',max:790,hp:790,hpShow:0,x:480,y:122,t:0,phase:0,flash:0,enter:0,bsod:false,bsodT:0,phaseAt:[.66,.33],
   update(dt){this.x=480+Math.sin(this.t*.5)*90;this.y=122+Math.sin(this.t*1.2)*6;this.bsodT=Math.max(0,this.bsodT-dt);
     if(this.phase>=1&&Math.random()<dt*4)fx.push({k:0,x:this.x+rnd(-200,200),y:rnd(180,340),vx:0,vy:rnd(-60,-20),life:1.2,max:1.2,col:this.phase>1?C.pink:'#a984a6',r:3})},
   hitTest(x,y){const hy=this.y;if(Math.abs(x-this.x)<88&&Math.abs(y-hy)<78)return dist(x,y,this.x,hy)<42?2:1;
@@ -379,9 +379,9 @@ function mkRei(){return{id:2,name:'O REI VAZIO',sub:'O ÚLTIMO SELO',col:'#a984a
     ctx.save();ctx.strokeStyle=C.pink;ctx.lineWidth=cw;ctx.globalCompositeOperation='source-over';ck2();ctx.stroke();ctx.restore();
     ctx.strokeStyle='#130f10';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,hy+36);ctx.lineTo(18,hy+36);ctx.stroke();
     ctx.restore();
-    if(b.bsodT>0){const a=Math.min(1,b.bsodT);ctx.globalAlpha=a;TG('A MÁSCARA TRINCA',W/2,330,46,'#f1e6cd','center');T('quem fala agora não é o rei',W/2,380,19,C.pink,'center');ctx.globalAlpha=1}},
+    if(b.bsodT>0){const a=Math.min(1,b.bsodT);ctx.globalAlpha=a;TG('A MÁSCARA TRINCA',W/2,330,46,'#f1e6cd','center');ctx.globalAlpha=1}},
   onPhase(p){if(p===2){this.bsod=true;this.bsodT=2.2}},
-  attacks:[[a3_cursors,a3_windows,a3_shards],[a3_delete,a3_cursors,a3_undo,a3_windows,a3_shards],[a3_undo,a3_delete,a3_singular,a3_cursors,a3_shards,a3_windows]],
+  attacks:[[a3_cursors,a3_windows,a3_shards],[a3_delete,a3_cursors,a3_undo,a3_windows,a3_roda],[a3_undo,a3_delete,a3_singular,a3_roda,a3_cursors,a3_shards]],
   quips:['Ele acordou. Fale baixo. Fale baixo.','EU TINHA UM NOME E ELE COMEU PRIMEIRO'],
   idle:['Segure a porta. Só mais um pouco.','A coroa não pesa. Quem pesa é a cabeça.','Escuta. É ele imitando a minha voz.','Faz frio onde eu ficava.'],
   retry:['Ainda não. Durma mais um verso.','Ele gostou de você. Fuja melhor.','De novo a mesma escada. De novo você.','Eu também recomecei, até esquecer o começo.'],

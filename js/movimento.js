@@ -33,7 +33,7 @@ function flame(x,y,r,col,t,lean=0,ink=true){
 function titleIn(s,x,y,size,col,t,o={}){
   const w=o.w||700,gap=o.gap??.045,chars=[...s];ctx.font=font(size,w,FT);const tot=ctx.measureText(s).width;let cx=x-(o.al==='left'?0:tot/2);
   chars.forEach((c,i)=>{ctx.font=font(size,w,FT);const cw=ctx.measureText(c).width,k=clamp((t-i*gap)/.42,0,1);
-    if(k>0&&c!==' '){const e=Ez.back(k),a=Math.min(1,k*3)*(o.a??1);ctx.save();ctx.translate(cx+cw/2,y-(1-e)*size*.8);ctx.rotate((1-e)*(i%2?.35:-.35));
+    if(k>0&&c!==' '){const e=Ez.back(k),a=Math.min(1,k*3)*(o.a??1);ctx.save();ctx.translate(cx+cw/2,y-(1-e)*size*.8+Math.sin(VT*2.1+i*.75)*size*.035*k);ctx.rotate((1-e)*(i%2?.35:-.35)+Math.sin(VT*1.7+i*1.3)*.022*k);
       const d=Math.max(1.5,size*.045);T(c,d,d,size,INK,'center',a,w,FT);T(c,0,0,size,col,'center',a,w,FT);ctx.restore()}
     cx+=cw})}
 

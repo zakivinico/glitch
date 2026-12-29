@@ -14,8 +14,8 @@ const MIR=[
   {src:0,door:4,m:[[2,0,'\\'],[2,3,'\\'],[5,3,'/'],[5,1,'/'],[7,1,'\\'],[7,4,'\\'],[4,0,0],[8,3,0],[0,3,0]],c:[[2,2],[5,2],[7,3]],flip:[1,1,0,1,1,0,0,1,0]}];
 const GX=c=>192+c*72,GY=r=>150+r*66;
 let CR={i:0,st:'walk',t:0};
-function startCross(i){G.scene='cross';menu([]);Music.play('calm');CR={i,st:'walk',t:0,rt:0,n:0,err:0,seq:[],pos:0,lit:[0,0,0,0,0],mine:0,lv:0,m:[],note:0,hint:0,rot:0};
-  crSay(i?'Atrás do salão, uma escada. Alguém numerou os degraus a giz, para as crianças. O giz acaba no *duzentos*. A escada, não.':'Do portão ao salão de Alva há uma rua só. O povo de Lúmen continua nela, cada um preso no *último gesto* que fez antes do barulho.')}
+function startCross(i){G.scene='cross';menu([]);Music.play('calm');G.gift=0;CR={i,st:'walk',t:0,rt:0,n:0,err:0,seq:[],pos:0,lit:[0,0,0,0,0],mine:0,lv:0,m:[],note:0,hint:0,rot:0};
+  crSay(i?'Atrás do salão, uma escada. Alguém numerou os degraus a giz, para as crianças. O giz acaba no *duzentos*. A escada, não.':'Do portão ao salão de Alva há uma rua só. O povo de Lúmen continua nela, *parado no meio de um gesto*.')}
 function crSay(s){CR.txt=parseAcc(s);CR.lines=null;CR.tt=0}
 const crRead=()=>CR.tt*42>=CR.txt.length;
 function crossEnd(skip){if(CR.over)return;CR.over=true;if(!skip){G.score+=CR.err?1500:2500;G.scoreBase=G.score}goStage(CR.i?'s2':'b1')}
@@ -35,7 +35,7 @@ function mirTurn(i){if(CR.st!=='mir')return;const m=CR.m[i];m.v=1-m.v;CR.rot++;A
   if(mirTrace()){CR.st='door';CR.rt=0;CR.lv++;A.win();G.flash=.25;G.flashCol=C.yellow;const x=GX(9)-10,y=GY(MIR[CR.lv-1].door);burst(x,y,C.yellow,40,320,1,4);ringFx(x,y,C.yellow,20,240,.8);
     crSay(CR.lv>1?'Na última porta, a mesma frase riscada trezentas vezes: *já volto*. A de baixo está pela metade. Foi quando o barulho aprendeu a voz dele.':'Atrás da porta, na parede, a letra do rei: *volto antes de a sopa esfriar*.')}}
 function crossUpdate(dt){
-  CR.t+=dt;CR.rt+=dt;CR.tt+=dt;parUpdate(dt);updatePlayer(dt,false);updateFx(dt);if(CR.over)return;
+  CR.t+=dt;CR.rt+=dt;CR.tt+=dt;parUpdate(dt);fliesUpdate(dt,Math.abs(crVel())*3);updatePlayer(dt,false);updateFx(dt);if(CR.over)return;
   if(In.skip){crossEnd(true);return}
   const go=(In.click||In.key);
   if(CR.st==='walk'){const d=6.4;if(!CR.i){const pos=crPos();for(let k=0;k<9;k++){const x=500+k*330-pos;if(x<P.x&&!(CR.wl||(CR.wl=[]))[k]){CR.wl[k]=G.t;if(x>-40)A.mote(k)}}}
@@ -64,13 +64,14 @@ function crText(y=H-56){ctx.fillStyle='rgba(15,12,11,.8)';const g=ctx.createLine
 function drawCross(){
   if(CR.i){drawStairs();return}
   const pos=crPos(),walk=CR.st==='walk';
-  plate('crs',x=>{x.fillStyle='#191819';x.fillRect(0,0,W,H);rays(x,700,120,90,900,70,'#4a3b34',.6,9);x.fillStyle='#d9c79c';x.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,q=58+((i*7)%4);x.lineTo(700+Math.cos(a)*q,120+Math.sin(a)*q)}x.fill()});dGlow(700,120,230,'#eec463',.13);
+  ctx.fillStyle='#191819';ctx.fillRect(0,0,W,H);wheel('wc',700,120,BG.a,x=>rays(x,0,0,90,800,70,'#4a3b34',.6,9));
+  plate('crs',x=>{x.fillStyle='#d9c79c';x.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,q=58+((i*7)%4);x.lineTo(700+Math.cos(a)*q,120+Math.sin(a)*q)}x.fill()});dGlow(700,120,230,'#eec463',.13);
   crTown('crf',470,17,.8,'#221d1c','#4f3d33',pos*.25+PLX.x*20);crTown('crn',560,23,1.25,'#16110f','#7a5a40',pos*.6+PLX.x*40);
   ctx.fillStyle=INK;ctx.fillRect(0,556,W,H-556);ctx.fillStyle='#6b4630';for(let i=0;i<14;i++){const x=((i*83-pos)%(W+160)+W+160)%(W+160)-80;ctx.fillRect(x,566+(i%4)*9,50,1.6)}
   if(walk){ // o povo, parado no último gesto
     for(let k=0;k<9;k++){const x=500+k*330-pos;if(x<-90||x>W+90)continue;const on=(CR.wl||[])[k],e=on?Ez.back(clamp((G.t-on)/.5,0,1)):0;ctx.strokeStyle='#6b5a4c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,558);ctx.lineTo(x,340);ctx.lineTo(x+34,340);ctx.stroke();lampS(x+34,362,1+e*.12,on?C.yellow:null);if(on)dGlow(x+34,380,190*e,C.orange,.45);
       const fx_=x+150;dGlow(fx_,500,120,C.orange,.16);sFig(fx_,552,1.3,'#3d2b22',{hollow:true,arm:Math.sin(G.t*3+k)*1.2});if(k%3===0){ctx.strokeStyle='#5a4030';ctx.lineWidth=5;const a=Math.sin(G.t*3+k)*.25;ctx.save();ctx.translate(fx_+26,505);ctx.rotate(.25+a);ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(0,52);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,62);ctx.lineTo(0,42);ctx.lineTo(12,62);ctx.fillStyle='#5a4030';ctx.fill();ctx.restore()}}
-    bird(W*.2+CR.t*90,190+Math.sin(CR.t*2)*24,1.3,G.t,'#0d0a09');drawMotes(C.yellow,.4,1,1);drawFx();drawPlayer();bloom();crText();crSkip();return}
+    bird(W*.2+CR.t*90,190+Math.sin(CR.t*2)*24,1.3,G.t,'#0d0a09');drawMotes(C.yellow,.4,1,1);drawFlies();drawFx();drawPlayer();bloom();crText();crSkip();return}
   const e=Ez.back(clamp((CR.t-6.4)/.7,0,1)),dy=(1-e)*-330;
   ctx.strokeStyle='#8a7458';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,150+dy);for(let i=0;i<5;i++)ctx.quadraticCurveTo(LX(i)-80,186+dy,LX(i),172+dy);ctx.quadraticCurveTo(W-60,190+dy,W,150+dy);ctx.stroke();
   for(let i=0;i<5;i++){const x=LX(i),sw=Math.sin(G.t*1.1+i)*.05+(CR.st==='wrong'?Math.sin(CR.rt*30+i)*.12*Math.max(0,1-CR.rt):0),l=CR.lit[i],hv=CR.st==='echo'&&CR.hov===i,help=CR.st==='echo'&&CR.err>1&&CR.seq[CR.pos]===i?.25+.2*Math.sin(G.t*5):0,L=Math.max(l,help);
@@ -80,8 +81,8 @@ function drawCross(){
   // a sexta, caída, sem nome
   ctx.save();ctx.translate(W/2,474);ctx.rotate(lerp(1.35,0,Ez.io(CR.mine))+(1-CR.mine)*0);if(CR.mine>.02)dGlow(0,0,260*CR.mine,C.cyan,.7);lampS(0,-CR.mine*34,1.5,CR.mine>.4?C.cyan:null);ctx.restore();
   if(CR.st==='echo'&&CR.rt<2.4)T('agora você',W/2,404,22,BONE,'center',Math.min(1,CR.rt*4)*(1-seg(CR.rt,1.8,.6)),700,FT);
-  drawMotes(C.yellow,.35,1,1);drawFx();drawPlayer();bloom();crText();crSkip()}
-function crSkip(){if(!TOUCH)T('S pula',W-24,24,14,BONE,'right',.4)}
+  wind('folha',['#5a4030','#6b4630','#3d2b22'],.5,.7);drawMotes(C.yellow,.35,1,1);drawFx();drawPlayer();bloom();crText();crSkip()}
+function crSkip(){if(!TOUCH)T('S pula',W-24,24,14,BONE,'right',.4*(1-seg(CR.t,5,1)))}
 function drawStairs(){
   ctx.fillStyle='#17131a';ctx.fillRect(0,0,W,H);
   if(CR.st==='walk'){const u=230*Ez.io(clamp(CR.t/6.4,0,1)),f=u%1,n0=Math.floor(u),sw=112,sh=58;
@@ -89,8 +90,9 @@ function drawStairs(){
     for(let i=-6;i<8;i++){const n=n0+i,x=W/2+(i-f)*sw-60,y=390+(i-f)*sh;if(n<0)continue;ctx.fillStyle=n%2?'#1c1620':'#130f13';ctx.fillRect(x,y,sw+1,H);ctx.fillStyle='#7d6488';ctx.fillRect(x,y,sw+1,2.4);ctx.fillRect(x,y,2,sh);
       if(n>0&&n<=200){const v=Math.abs(crVel())<9?1:.35;T(String(n),x+sw/2,y+30,24,'#e6dcc6','center',.8*v,700,FT)}if(n%8===0){lampS(x+20,y-120,.9,n<60?C.orange:null)}}
     for(let i=0;i<10;i++){const v=crVel();if(v<8)break;const y=(i*71+G.t*900)%H;ctx.fillStyle='rgba(241,230,205,.09)';ctx.save();ctx.translate((i*137)%W,y);ctx.rotate(.48);ctx.fillRect(0,0,v*3,2);ctx.restore()}
-    drawMotes('#a984a6',.5,-1,3);drawFx();drawPlayer();bloom();crText();crSkip();return}
-  plate('mirb',x=>{x.fillStyle='#1a151d';x.fillRect(0,0,W,H);rays(x,480,300,300,900,80,'#33273d',.6,18);x.fillStyle='#110d12';x.fillRect(120,104,720,374);x.strokeStyle='#5d4a66';x.lineWidth=3;x.strokeRect(120,104,720,374);
+    drawMotes('#a984a6',.5,-1,3);drawFlies();drawFx();drawPlayer();bloom();crText();crSkip();return}
+  ctx.fillStyle='#1a151d';ctx.fillRect(0,0,W,H);wheel('wm',480-PLX.x*14,300,BG.a*1.4,x=>rays(x,0,0,300,800,80,'#33273d',.65,18));wind('caco',['#4a3a58','#5a4a3e','#3c5a54'],.5,.7);
+  plate('mirb',x=>{x.fillStyle='#110d12';x.fillRect(120,104,720,374);x.strokeStyle='#5d4a66';x.lineWidth=3;x.strokeRect(120,104,720,374);
     x.fillStyle='#2c2333';for(let r=0;r<5;r++)for(let c=0;c<9;c++){x.beginPath();x.arc(192+c*72,150+r*66,2,0,TAU);x.fill()}});
   const L=MIR[Math.min(CR.st==='door'?CR.lv-1:CR.lv,MIR.length-1)],op=CR.st==='door'?seg(CR.rt,.1,.8):0;
   // porta
@@ -115,5 +117,5 @@ function storyLines(){const o=G.outcomes,L=['Em Lúmen, luz é memória: cada la
   ['*Ordálio*, preso no gesto de guardar,','*Alva*, presa no gesto de olhar para a luz,','*O rei*, preso no gesto de segurar a porta,'].forEach((n,i)=>{if(o[i])L.push(n+' '+(i===1?how[o[i]].replace('libertado','libertada').replace('apagado','apagada').replace('dele','dela'):how[o[i]])+'.')});
   const s=G.scene;L.push('*Agora:* '+(s==='final'?'decida o que fazer com o barulho.':s==='end'?'a história terminou. Há outros finais.':o[2]?'encontre o barulho na sala ao lado.':o[1]?'desça a escada até o trono do rei.':o[0]?'atravesse a rua e encontre Alva, no salão de vidro.':'passe por Ordálio, no portão.'));return L}
 function openStory(){ovMenu('hist',[{x:W/2-150,y:566,w:300,h:46,label:'VOLTAR',fs:20,col:C.yellow,cb:openPause}])}
-function drawStory(t){const e=Ez.back(clamp(t/.5,0,1));ctx.save();ctx.translate(0,(1-e)*H);paper(120,34,720,512,PAPER,C.orange,10,12);T('A HISTÓRIA ATÉ AQUI',W/2,76,28,INK,'center',1,900,FT);let y=122;const now=storyLines();
+function drawStory(t){const e=Ez.back(clamp(t/.5,0,1));ctx.save();ctx.translate(0,(1-e)*H+Math.sin(VT*1.2)*3);paper(120,34,720,512,PAPER,C.orange,10,12);T('A HISTÓRIA ATÉ AQUI',W/2,76,28,INK,'center',1,900,FT);let y=122;const now=storyLines();
   now.forEach((l,i)=>{const ln=wrapChars(parseAcc(l),620,18);drawRuns(ln,170,y,26,18,999,i===now.length-1?'#7a2416':'#2c211b','#a5301f','left');y+=ln.length*26+13});ctx.restore()}

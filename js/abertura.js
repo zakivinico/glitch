@@ -44,6 +44,6 @@ function drawTitle(){
     const R=t<.8?10:t<IN.stamp?lerp(70,250,Ez.out(clamp((t-.8)/1,0,1)))+Math.sin(t*13)*7:lerp(250,1500,Ez.in(clamp(s/1.1,0,1))),g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(10,8,7,0)');g.addColorStop(.45,'rgba(10,8,7,.3)');g.addColorStop(1,'rgba(10,8,7,.985)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     if(t>.35&&t<.85){const k=(t-.35)/.5;for(let i=0;i<9;i++){const q=Math.max(0,k-i*.05);dGlow(lerp(120,214,q),lerp(262,205,q)+rnd(-2,2),16-i,C.yellow,.8*(1-i/9))}}
     if(t>.8){const h=s>0?clamp(s/.9,0,1):0,e=Ez.io(h),x=lerp(f.x,P.x,e),y=lerp(f.y,P.y,e)-Math.sin(h*Math.PI)*90,up=Ez.back(clamp((t-.8)/.4,0,1));dGlow(x,y-6,120*up,C.yellow,.7);if(h<1)flame(x,y,11*up,lerpCol(C.yellow,C.cyan,e),t,0)}
-    if(t<IN.stamp){const a=Math.min(seg(t,1,.7),1-seg(t,3,.5));T('Trezentos anos depois, alguém acende um fósforo.',cx,430,23,BONE,'center',a*.9,500)}}
-  if(s>1){T('três selos, uma cidade parada, uma faísca',cx,318+(1-seg(s,1,.6))*14,21,BONE,'center',seg(s,1,.6)*.95,600);const rc=loadRec();if(rc.score)T('maior luz  '+rc.score+'    '+rc.ranks.map(r=>r||'·').join(' '),cx,345,15,C.yellow,'center',seg(s,1.3,.6)*.85,700,FT)}
-  if(t>IN.end&&!TOUCH)T('mouse move   ·   esquerdo atira   ·   direito protege   ·   F tela cheia',cx,H-20,14,BONE,'center',.5*seg(t,IN.end+.6,.8))}
+  }
+  if(s>1){const rc=loadRec();if(rc.score)T('maior luz  '+rc.score+'    '+rc.ranks.map(r=>r||'·').join(' '),cx,H-22,15,C.yellow,'center',seg(s,1.3,.6)*.75,700,FT)}
+  }

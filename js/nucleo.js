@@ -17,8 +17,8 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 const G={scene:'title',t:0,rainT:0,rs:1,slowmo:0,zoom:0,score:0,scoreBase:0,combo:0,comboT:0,perf:0,ranks:[null,null,null],fs:{hits:0,graze:0,perf:0,tier:1,t:0},talked:false,graceT:-9,paused:false,shake:0,flash:0,flashCol:'#f1e6cd',glitch:0,aberr:0,hitstop:0,
   bi:0,deaths:0,hits:0,grazes:0,time:0,frags:[false,false,false],god:false,muted:false,
   soul:{type:'eco',diff:'normal'},karma:0,skills:[],active:null,extraMasks:0,outcomes:[null,null,null],deathsBoss:[0,0,0],slow:0,spdMul:1,ending:null};
-const In={mx:W/2,my:H*.8,l:false,r:false,kz:false,kx:false,click:false,key:false,skip:false,num:0,credits:false,swap:false};
-function clearIn(){In.click=In.key=In.skip=In.credits=In.swap=false;In.num=0}
+const In={mx:W/2,my:H*.8,l:false,r:false,kz:false,kx:false,click:false,key:false,skip:false,num:0,credits:false,swap:false,burst:false};
+function clearIn(){In.click=In.key=In.skip=In.credits=In.swap=In.burst=false;In.num=0}
 /* preferências (persistem entre visitas) */
 const CFG={mus:1,sfx:1,red:false};
 try{const o=JSON.parse(localStorage.getItem('glitch_cfg')||'{}');for(const k of['mus','sfx'])if(o[k]>=0&&o[k]<=1)CFG[k]=o[k];CFG.red=!!o.red;G.muted=!!o.muted}catch(_){}
@@ -40,7 +40,7 @@ function mapMouse(e){const r=cv.getBoundingClientRect();In.mx=clamp((e.clientX-r
 function btns(e){In.l=(e.buttons&1)!==0;In.r=(e.buttons&2)!==0}
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'){touchMove(e);return}mapMouse(e);btns(e)});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;setTouch(false);mapMouse(e);btns(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(e.button===0)In.click=true;A.init();e.preventDefault()});
+  if(e.button===0)In.click=true;if(e.button===1)In.burst=true;A.init();e.preventDefault()});
 addEventListener('pointerup',e=>{if(e.pointerType==='touch'){if(e.pointerId===TP.id)TP.id=null;return}btns(e)});
 addEventListener('pointercancel',e=>{if(e.pointerId===TP.id)TP.id=null;In.l=In.r=false});
 addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>4&&performance.now()-TP.wh>220){TP.wh=performance.now();In.swap=true}},{passive:true});
@@ -57,14 +57,14 @@ addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;setTouch(tr
   TP.id=e.pointerId;TP.x=e.clientX;TP.y=e.clientY;
   if(!inCombat()){mapMouse(e);In.click=true}});
 const pad=document.getElementById('pad'),PB={};
-for(const id of['bP','bQ','bA','bS','bF','bK'])PB[id]=document.getElementById(id);
+for(const id of['bP','bQ','bA','bS','bF','bK','bE'])PB[id]=document.getElementById(id);
 function hold(b,dn,up){b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('d');dn()});
   for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{b.classList.remove('d');if(up)up()})}
 hold(PB.bF,()=>{In.kz=true},()=>{In.kz=false});hold(PB.bS,()=>{In.kx=true},()=>{In.kx=false});
-hold(PB.bA,()=>{In.key=true});hold(PB.bQ,()=>{In.swap=true});hold(PB.bK,()=>{In.skip=true});hold(PB.bP,()=>togglePause());
+hold(PB.bA,()=>{In.key=true});hold(PB.bE,()=>{In.burst=true});hold(PB.bQ,()=>{In.swap=true});hold(PB.bK,()=>{In.skip=true});hold(PB.bP,()=>togglePause());
 let padK='';
 function syncPad(){const live=TOUCH&&!G.paused&&!OV.kind,c=live&&inCombat(),tut=live&&G.scene==='intro',n=c?actives().length:0;
-  const st={bP:live&&canPause(),bQ:n>1,bA:n>0,bS:c||tut,bF:c||tut,bK:live&&G.scene==='cut'},k=JSON.stringify(st)+TOUCH;
+  const st={bP:live&&canPause(),bQ:n>1,bA:n>0,bS:c||tut,bF:c||tut,bE:c&&P.bl>=100,bK:live&&G.scene==='cut'},k=JSON.stringify(st)+TOUCH;
   if(k===padK)return;padK=k;pad.classList.toggle('on',TOUCH);for(const i in st)PB[i].classList.toggle('v',!!st[i]);
   if(!st.bF)In.kz=false;if(!st.bS)In.kx=false}
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -74,7 +74,7 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(e.repeat){if(k===' '||k==='enter')e.preventDefault();return}
-  if(k==='q')In.swap=true;
+  if(k==='q')In.swap=true;if(k==='e')In.burst=true;
   if(k==='f')toggleFull();
   if(k==='z')In.kz=true;if(k==='x')In.kx=true;
   if(k===' '||k==='enter'){In.key=true;e.preventDefault()}
