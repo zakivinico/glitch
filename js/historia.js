@@ -230,14 +230,14 @@ function startFinal(){
   G.scene='final';G.finalT=0;Music.play('title');const k=G.karma;
   menu([
     {x:W/2-300,y:360,w:600,h:60,label:'"JÁ VOLTO."',sub:'Sentar no trono e segurar o barulho, sozinha.',col:C.cyan,cb:()=>startEnding('selo')},
-    {x:W/2-300,y:430,w:600,h:60,label:'"SENTA COM A GENTE."',sub:k>=3?'Chamar os três guardas para a mesa. Pôr mais um prato.':'(você deixou portas demais fechadas pelo caminho)',col:C.yellow,locked:k<3,cb:()=>startEnding('luz')},
+    {x:W/2-300,y:430,w:600,h:60,label:'"SENTA COM A GENTE."',sub:k>=3?'Chamar os três guardas para a mesa. Pôr mais um prato.':'(você deixou portas demais fechadas pelo caminho)',col:C.yellow,locked:k<3,cb:()=>startCanto(()=>startEnding('luz'))},
     {x:W/2-300,y:500,w:600,h:60,label:'"ISTO AGORA É MEU."',sub:k<=-3?'Pôr a coroa. Deixar que ele entre.':'(a coroa olha para você e não abre)',col:C.red,locked:k>-3,cb:()=>startEnding('vazio')}
   ]);
 }
 function drawFinal(){
   drawBg(2);
   titleIn('A SALA AO LADO',W/2,76,36,C.yellow,G.finalT-.4);
-  const ln=wrapChars(parseAcc('Os selos se abriram e o barulho saiu do rei. Não tem rosto, então pega emprestado o seu. Repetia porque *ninguém nunca respondeu*. O que você diz a ele?'),700,19);drawRuns(ln,W/2,150,28,19,999,'#e1dcc7',C.cyan,'center');
+  const ln=wrapChars(parseAcc('Os selos se abriram e o barulho saiu do rei. Não tem rosto, então pega emprestado o seu. É a canção de Luzia, presa numa nota. Repetia porque *ninguém nunca respondeu*. O que você diz a ele?'),700,19);drawRuns(ln,W/2,150,28,19,999,'#e1dcc7',C.cyan,'center');
   // medidor de karma
   const bx=W/2-220,by=250,bw=440;T('LUZ',bx-12,by+8,13,C.yellow,'right',1,700,FT);T('SOMBRA',bx+bw+12,by+8,13,C.red,'left',1,700,FT);
   const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,C.yellow);g.addColorStop(.5,'#5f8a9c');g.addColorStop(1,C.red);ctx.fillStyle=g;ctx.fillRect(bx,by+4,bw,8);
@@ -248,7 +248,7 @@ function drawFinal(){
 const ENDINGS={
   luz:{title:'FINAL VERDADEIRO: A MESA POSTA',col:C.yellow,mus:'calm',
     slides:[{art:'luzA',title:'QUATRO',tcol:C.yellow,text:'O barulho saiu da fenda e procurou uma casa. Encontrou *quatro pares de mãos*. Olhou uma por uma. E sentou no chão, feito criança.'},
-      {art:'alvorada',p:{k:'luz'},text:'Ele só queria que alguém respondesse. Então Lúmen aprendeu a responder: uma lanterna, depois outra. A padeira parou de varrer e disse *bom dia*.'},
+      {art:'alvorada',p:{k:'luz'},text:'Ele só queria que alguém respondesse. Você cantou a nota que faltava, e Lúmen cantou junto: uma lanterna, depois outra. A padeira parou de varrer e disse *bom dia*.'},
       {art:'vidro',text:'Você achou a casa. Era do lado que você pensava. Em cima da mesa há *uma xícara ainda quente*, e do outro lado do vidro, alguém que veio até aqui com você.'}],
     epi:[{t:'Ordálio abriu uma pousada. Não tem portão.'},{t:'Alva já contou nove mil estrelas. Desconfia que repetiu algumas.'},{t:'O homem que foi rei lava a louça. Ninguém pediu.'},{t:'O barulho dorme na padaria. Às vezes, de noite, ele *canta*.',acc:C.yellow},{t:'E a faísca ganhou um nome de batismo. É o seu.',acc:C.yellow},{t:'Obrigado por trazer a luz até aqui.'}]},
   selo:{title:'FINAL: JÁ VOLTO',col:C.cyan,mus:'soft',
@@ -262,9 +262,10 @@ const ENDINGS={
       {art:'novoRei',text:'Muito depois, numa lanterna caída, uma faísca abre os olhos. Você sente o calor dela descendo a escada. *Você pede que ela não chegue perto.*'}],
     epi:[{t:'O próximo a falar não será você.',acc:C.red},{t:'Havia uma xícara quente em algum lugar.'},{t:'Alguma coisa em você ainda sabe para que lado era a casa.',acc:C.yellow},{t:'Obrigado por trazer a luz até aqui.'}]}
 };
+const LUZIA={art:'alvorada',p:{k:'luz'},title:'LUZIA',tcol:C.yellow,text:'Você lembrou de tudo, e a cidade contou o resto. *Luzia* acendeu uma lanterna por noite até ficar bem velhinha. A última caiu no trigo e abriu os olhos. *Você é o recado dela, chegando.*'};
 function startEnding(e){
   G.ending=e;saveEnd(e);wipeSave();const E_=ENDINGS[e];menu([]);
-  playCut(E_.slides,()=>{G.scene='end';E={st:'epi',t:0};Music.play(E_.mus);say(E_.epi,()=>{E.st='stats';E.t=0;menu([{x:W/2-190,y:560,w:380,h:46,label:'JOGAR DE NOVO',col:C.cyan,fs:18,cb:toTitle}])},'center')},E_.mus);
+  playCut(e==='luz'&&memN()===9?[E_.slides[0],E_.slides[1],LUZIA,E_.slides[2]]:E_.slides,()=>{G.scene='end';E={st:'epi',t:0};Music.play(E_.mus);say(E_.epi,()=>{E.st='stats';E.t=0;menu([{x:W/2-190,y:560,w:380,h:46,label:'JOGAR DE NOVO',col:C.cyan,fs:18,cb:toTitle}])},'center')},E_.mus);
 }
 const CREDITS=[
   ['LETRAS','Londrina Solid (Marcelo Magalhães) e Alegreya (Juan Pablo del Peral) — licença OFL, repositório google/fonts'],

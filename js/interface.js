@@ -54,6 +54,7 @@ function drawPortrait(who,x,y,w,h,col,t){
     ctx.fillStyle='#0f0c0b';ctx.save();ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);ctx.restore();
   }else if(who==='O REI VAZIO'){
     dGlow(0,-10,80,VIO,.4);ctx.save();ctx.translate(0,-4);ctx.scale(.58,.58);reiHead(t,0,VIO);ctx.restore();
+  }else if(who==='SEU NONATO'){dGlow(0,-10,80,PALHA,.35);nonHead(t,1.05);
   }else{ // narração: pequena lanterna
     ctx.globalCompositeOperation='source-over';dGlow(0,-8,60,'#db8f32',.45+Math.sin(t*3)*.08);dGlow(0,-8,22,'#f1e6cd',.8);ctx.globalCompositeOperation='source-over';
     ctx.strokeStyle='#db8f32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-30);ctx.lineTo(14,-30);ctx.lineTo(18,-4);ctx.lineTo(-18,-4);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-8,-36);ctx.lineTo(8,-36);ctx.moveTo(0,-36);ctx.lineTo(0,-44);ctx.stroke()}

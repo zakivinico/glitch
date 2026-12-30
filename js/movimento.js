@@ -39,7 +39,7 @@ function titleIn(s,x,y,size,col,t,o={}){
 
 /* ---------- transições: a cena velha é uma gravura que sai da frente da nova ---------- */
 const TR={c:document.createElement('canvas'),scene:null,t0:-9,kind:'',x:W/2,y:H/2,on:false,d:.8};
-const TKIND={fight:'luz',cut:'corte',cross:'corte',skill:'folha',result:'folha',test:'folha',intro:'luz',final:'luz',title:'folha',end:'luz'};
+const TKIND={fight:'luz',cut:'corte',cross:'corte',skill:'folha',result:'folha',test:'folha',intro:'luz',final:'luz',title:'folha',end:'luz',relic:'folha',mapa:'luz',canto:'luz'};
 function trBegin(kind){TR.c.width=cv.width;TR.c.height=cv.height;TR.c.getContext('2d').drawImage(cv,0,0);TR.kind=CFG.red?'some':kind;TR.t0=G.t;TR.on=true;TR.x=P?P.x:W/2;TR.y=P?P.y:H/2;TR.d=kind==='luz'?1:.8;if(kind==='folha')A.nz(.22,.05,2500);else if(kind==='corte')A.nz(.3,.06,1400);else A.nz(.5,.05,0,0,0,900)}
 function trWatch(){if(TR.scene===G.scene)return;const first=TR.scene===null;TR.scene=G.scene;if(!first&&TKIND[G.scene])trBegin(TKIND[G.scene])}
 function trDraw(){if(!TR.on)return;const k=(G.t-TR.t0)/TR.d;if(k>=1||k<0){TR.on=false;return}

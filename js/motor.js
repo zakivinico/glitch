@@ -74,7 +74,7 @@ function perfect(){
     eb.splice(i,1)}
   spawnMotes(P.x,P.y-20,4);
 }
-function hitBoss(x,y,z,dmg){gainLight(z===2?.3:.14);bossStrain(z===2?dmg*.6:dmg*.3);BG.kick=Math.min(9,BG.kick+(z===2?1.5:.7));if(Math.random()<(z===2?.4:.16))chips(x,y,1,[boss.col,BONE,PAPER]);ACC.v+=dmg;ACC.x=x;ACC.y=y;ACC.c=ACC.c||z===2;
+function hitBoss(x,y,z,dmg){if(boss.onHit)boss.onHit(z,dmg);gainLight(z===2?.3:.14);bossStrain(z===2?dmg*.6:dmg*.3);BG.kick=Math.min(9,BG.kick+(z===2?1.5:.7));if(Math.random()<(z===2?.4:.16))chips(x,y,1,[boss.col,BONE,PAPER]);ACC.v+=dmg;ACC.x=x;ACC.y=y;ACC.c=ACC.c||z===2;
   addScore(z===2?12:4);addCombo(z===2?.3:.1);if(z===2){A.crit(Math.floor(G.combo)%10);if(Math.random()<.09)spawnMotes(x,y,1)}else A.bossHit()}
 function updateFeel(dt){
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)dropCombo()}

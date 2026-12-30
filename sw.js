@@ -1,6 +1,6 @@
 /* Rede primeiro, cópia local quando não houver internet. As músicas não são guardadas: sem rede, o jogo toca a trilha sintetizada. */
-const CASA='glitch-v2';
-const ARQ=['./','index.html','manifest.webmanifest','css/estilo.css',...['nucleo','som','vida','movimento','motor','interface','fundos','corpos','guardioes','cenas','historia','abertura','travessias','jogo','app'].map(n=>`js/${n}.js`),'fonts/alegreya.ttf','fonts/londrina-400.ttf','fonts/londrina-900.ttf','icones/192.png','icones/512.png'];
+const CASA='glitch-v3';
+const ARQ=['./','index.html','manifest.webmanifest','css/estilo.css',...['nucleo','som','vida','movimento','motor','interface','fundos','talha','corpos','guardioes','cenas','historia','abertura','travessias','reliquias','treino','mapa','jogo','app'].map(n=>`js/${n}.js`),'fonts/alegreya.ttf','fonts/londrina-400.ttf','fonts/londrina-900.ttf','icones/192.png','icones/512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CASA).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('glitch-')&&n!==CASA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/music/'))return;

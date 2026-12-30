@@ -6,9 +6,9 @@ Jogo de ação com história, em português, que roda no navegador. Visual de xi
 
 ## A história
 
-Em Lúmen, luz é memória: cada lanterna guarda o nome de uma pessoa. Uma noite o céu trincou e entrou um barulho. Quem o ouve fica preso no último gesto que fez. O rei engoliu o barulho, trancou-se atrás de três selos e disse *já volto*. Isso faz trezentos anos.
+Em Lúmen, luz é memória: cada lanterna guarda o nome de uma pessoa. Uma noite o céu trincou e a canção de ninar da cidade parou numa nota: é o barulho. Quem o ouve fica preso no último gesto que fez. O rei Inácio engoliu o barulho para a filha, Luzia, poder dormir. Trancou-se atrás de três selos e disse *já volto*. Isso faz trezentos anos.
 
-Você é uma faísca sem nome. Há três guardiões, dois enigmas no caminho e três finais.
+Você é uma faísca sem nome. O jogo tem uma batalha de treino, três guardiões, Lúmen em 3D para explorar com nove memórias escondidas, dois enigmas e três finais. Quem acha as nove memórias descobre de onde a faísca veio.
 
 ## Jogar no seu computador
 
@@ -25,6 +25,7 @@ Depois abra <http://localhost:8123>. Pelo menu do navegador dá para instalar co
 | Ação | Mouse e teclado | Toque |
 |---|---|---|
 | Mover a alma | mouse | arrastar o dedo |
+| Andar pelo mapa | cursor ou setas | segurar o dedo |
 | Atirar | botão esquerdo ou Z | FOGO |
 | Escudo | botão direito ou X | ESCUDO |
 | Clarão (anel de luz cheio) | E ou botão do meio | CLARÃO |
@@ -40,6 +41,7 @@ Depois abra <http://localhost:8123>. Pelo menu do navegador dá para instalar co
 - Descanse o dedo por um instante e a próxima fagulha sai como **lança**.
 - Quando um selo racha, cai um **caco de máscara**. Quem busca recupera um rosto.
 - Golpes no ponto fraco cansam o guardião mais depressa. Quando o fio amarelo sob a vida dele se completa, ele **abre a guarda** por alguns segundos.
+- Cada **memória** achada numa região enche um quarto do anel de luz na luta contra o guardião dela.
 - Erguer o escudo no último instante devolve o golpe.
 - Os vaga-lumes que você junta no caminho viram luz para a luta seguinte.
 

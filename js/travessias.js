@@ -14,7 +14,7 @@ const MIR=[
   {src:0,door:4,m:[[2,0,'\\'],[2,3,'\\'],[5,3,'/'],[5,1,'/'],[7,1,'\\'],[7,4,'\\'],[4,0,0],[8,3,0],[0,3,0]],c:[[2,2],[5,2],[7,3]],flip:[1,1,0,1,1,0,0,1,0]}];
 const GX=c=>192+c*72,GY=r=>150+r*66;
 let CR={i:0,st:'walk',t:0};
-function startCross(i){G.scene='cross';menu([]);Music.play('calm');G.gift=0;CR={i,st:'walk',t:0,rt:0,n:0,err:0,seq:[],pos:0,lit:[0,0,0,0,0],mine:0,lv:0,m:[],note:0,hint:0,rot:0};
+function startCross(i){G.scene='cross';menu([]);Music.play('calm');CR={i,st:'walk',t:0,rt:0,n:0,err:0,seq:[],pos:0,lit:[0,0,0,0,0],mine:0,lv:0,m:[],note:0,hint:0,rot:0};
   crSay(i?'Atrás do salão, uma escada. Alguém numerou os degraus a giz, para as crianças. O giz acaba no *duzentos*. A escada, não.':'Do portão ao salão de Alva há uma rua só. O povo de Lúmen continua nela, *parado no meio de um gesto*.')}
 function crSay(s){CR.txt=parseAcc(s);CR.lines=null;CR.tt=0}
 const crRead=()=>CR.tt*42>=CR.txt.length;
@@ -110,12 +110,12 @@ const crVel=()=>{const e=.05,g=t=>230*Ez.io(clamp(t/6.4,0,1));return(g(CR.t+e)-g
 
 /* ---------- a história até aqui: resumo em língua simples, cresce com a jornada ---------- */
 function storyLines(){const o=G.outcomes,L=['Em Lúmen, luz é memória: cada lanterna guarda o nome de uma pessoa.',
-  'Há trezentos anos o céu trincou e entrou *o barulho*. Quem o ouve fica preso no último gesto que fez.',
-  'O rei Inácio engoliu o barulho e se fechou atrás de três selos, com um guardião em cada um. Prometeu: *já volto*.',
+  'Há trezentos anos o céu trincou e a canção de ninar da cidade *parou numa nota*: é o barulho. Quem o ouve fica preso no último gesto que fez.',
+  'O rei Inácio engoliu o barulho e se fechou atrás de três selos, com um guardião em cada um. Prometeu à filha, Luzia: *já volto*.',
   'Você é uma faísca sem nome. A cidade só acorda se alguém abrir os selos e responder ao barulho.'];
   const how={mercy:'foi *libertado*',devour:'foi *apagado*, e a luz dele agora é sua',kill:'caiu lutando'};
   ['*Ordálio*, preso no gesto de guardar,','*Alva*, presa no gesto de olhar para a luz,','*O rei*, preso no gesto de segurar a porta,'].forEach((n,i)=>{if(o[i])L.push(n+' '+(i===1?how[o[i]].replace('libertado','libertada').replace('apagado','apagada').replace('dele','dela'):how[o[i]])+'.')});
-  const s=G.scene;L.push('*Agora:* '+(s==='final'?'decida o que fazer com o barulho.':s==='end'?'a história terminou. Há outros finais.':o[2]?'encontre o barulho na sala ao lado.':o[1]?'desça a escada até o trono do rei.':o[0]?'atravesse a rua e encontre Alva, no salão de vidro.':'passe por Ordálio, no portão.'));return L}
+  if(memN())L.push('Você já devolveu *'+memN()+' de 9* memórias à cidade.'+(memN()===9?' A última lanterna de Luzia era você.':''));const s=G.scene;L.push('*Agora:* '+(s==='final'?'decida o que fazer com o barulho.':s==='end'?'a história terminou. Há outros finais.':o[2]?'encontre o barulho na sala ao lado.':o[1]?'desça a escada até o trono do rei.':o[0]?'atravesse a rua e encontre Alva, no salão de vidro.':'passe por Ordálio, no portão.'));return L}
 function openStory(){ovMenu('hist',[{x:W/2-150,y:566,w:300,h:46,label:'VOLTAR',fs:20,col:C.yellow,cb:openPause}])}
 function drawStory(t){const e=Ez.back(clamp(t/.5,0,1));ctx.save();ctx.translate(0,(1-e)*H+Math.sin(VT*1.2)*3);paper(120,34,720,512,PAPER,C.orange,10,12);T('A HISTÓRIA ATÉ AQUI',W/2,76,28,INK,'center',1,900,FT);let y=122;const now=storyLines();
-  now.forEach((l,i)=>{const ln=wrapChars(parseAcc(l),620,18);drawRuns(ln,170,y,26,18,999,i===now.length-1?'#7a2416':'#2c211b','#a5301f','left');y+=ln.length*26+13});ctx.restore()}
+  now.forEach((l,i)=>{const ln=wrapChars(parseAcc(l),630,17);drawRuns(ln,165,y,24,17,999,i===now.length-1?'#7a2416':'#2c211b','#a5301f','left');y+=ln.length*24+9});ctx.restore()}

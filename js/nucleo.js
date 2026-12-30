@@ -63,8 +63,8 @@ function hold(b,dn,up){b.addEventListener('pointerdown',e=>{e.preventDefault();b
 hold(PB.bF,()=>{In.kz=true},()=>{In.kz=false});hold(PB.bS,()=>{In.kx=true},()=>{In.kx=false});
 hold(PB.bA,()=>{In.key=true});hold(PB.bE,()=>{In.burst=true});hold(PB.bQ,()=>{In.swap=true});hold(PB.bK,()=>{In.skip=true});hold(PB.bP,()=>togglePause());
 let padK='';
-function syncPad(){const live=TOUCH&&!G.paused&&!OV.kind,c=live&&inCombat(),tut=live&&G.scene==='intro',n=c?actives().length:0;
-  const st={bP:live&&canPause(),bQ:n>1,bA:n>0,bS:c||tut,bF:c||tut,bE:c&&P.bl>=100,bK:live&&G.scene==='cut'},k=JSON.stringify(st)+TOUCH;
+function syncPad(){const live=TOUCH&&!G.paused&&!OV.kind,c=live&&inCombat(),tut=false,pul=live&&(['cut','cross','mapa','relic','canto'].includes(G.scene)||(G.scene==='fight'&&TT.on&&F.state==='dlg')),n=c?actives().length:0;
+  const st={bP:live&&canPause(),bQ:n>1,bA:n>0,bS:c||tut,bF:c||tut,bE:c&&P.bl>=100,bK:pul},k=JSON.stringify(st)+TOUCH;
   if(k===padK)return;padK=k;pad.classList.toggle('on',TOUCH);for(const i in st)PB[i].classList.toggle('v',!!st[i]);
   if(!st.bF)In.kz=false;if(!st.bS)In.kx=false}
 addEventListener('contextmenu',e=>e.preventDefault());

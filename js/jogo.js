@@ -2,13 +2,13 @@
 /* GLITCH — cenas e laço principal */
 const PRO=[
   {art:'lumen',title:'LÚMEN',tcol:'#eec463',text:'Em Lúmen, luz era memória. Cada pessoa tinha uma lanterna, e cada lanterna guardava *o nome dela*. Enquanto uma ardesse, a outra não se perdia.'},
-  {art:'glitch',acc:C.pink,text:'Numa noite sem vento o céu trincou, feito prato na pia. Pela trinca entrou *um barulho*. Ele não quebrava nada. Só repetia.'},
+  {art:'glitch',acc:C.pink,text:'Numa noite sem vento o céu trincou, feito prato na pia. A cidade cantava para as crianças dormirem, e a canção *parou numa nota*. A nota não quebrava nada. Só repetia.'},
   {art:'hollow',acc:C.orange,text:'Quem ouvia o barulho ficava preso no último gesto. A padeira varreu a mesma calçada por *quarenta dias*. Depois, por trezentos anos.'},
-  {art:'gate',acc:C.orange,text:'O rei Inácio engoliu o barulho e se trancou atrás de *três selos*, com um guardião em cada um. Disse *já volto*, e não voltou. Os guardiões também ficaram presos. Não são maus: *só não conseguem parar*.'},
+  {art:'gate',acc:C.orange,text:'O rei Inácio engoliu o barulho para a filha poder dormir. Trancou-se atrás de *três selos*, com um guardião em cada um. Disse a ela *já volto*, e não voltou. Os guardiões não são maus: *só não conseguem parar*.'},
   {art:'eco',text:'Hoje, numa lanterna caída, uma faísca abriu os olhos. Não sabia o próprio nome. Sabia *para que lado era a casa*, e que ninguém lá estava acordado.'}
 ];
 let E={st:'epi',t:0};
-const canPause=()=>['cross','cut','test','intro','fall','fight','result','skill','final','end'].includes(G.scene);
+const canPause=()=>['cross','cut','test','intro','fall','fight','result','skill','final','end','relic','mapa','canto'].includes(G.scene);
 function autoPause(){if(canPause()&&!G.paused)setPaused(true)}
 function togglePause(){if(OV.kind==='opt'){closeOpt();return}if(OV.kind==='hist'){openPause();return}if(canPause())setPaused(!G.paused)}
 
@@ -41,17 +41,21 @@ function drawOverlay(){
 }
 
 /* ---------- jornada: salvar, continuar, recomeçar ---------- */
-const SAVE_K=['deaths','hits','grazes','time','frags','soul','karma','skills','active','extraMasks','outcomes','deathsBoss','talked','scoreBase','perf','ranks'];
+const SAVE_K=['deaths','hits','grazes','time','frags','soul','karma','skills','active','extraMasks','outcomes','deathsBoss','talked','scoreBase','perf','ranks','mem','gift'];
 function checkpoint(stage){try{const o={v:1,stage};for(const k of SAVE_K)o[k]=G[k];localStorage.setItem('glitch_save',JSON.stringify(o))}catch(_){}}
 function wipeSave(){try{localStorage.removeItem('glitch_save')}catch(_){}}
 function loadSave(){try{const o=JSON.parse(localStorage.getItem('glitch_save')||'null');
-  if(!o||o.v!==1||!STAGES[o.stage]||!o.soul||!SOULS[o.soul.type]||!DIFFS[o.soul.diff]||!Array.isArray(o.skills)||!o.skills.every(k=>SK[k]))return null;return o}catch(_){return null}}
+  if(!o||o.v!==1||!STAGES[o.stage]||!o.soul||!SOULS[o.soul.type]||!DIFFS[o.soul.diff]||!Array.isArray(o.skills)||(o.mem&&!o.mem.every(i=>MEMS[i]))||!o.skills.every(k=>SK[k]))return null;return o}catch(_){return null}}
 function resetRun(){
-  Object.assign(G,{bi:0,deaths:0,hits:0,grazes:0,time:0,frags:[false,false,false],soul:{type:'eco',diff:'normal'},karma:0,skills:[],active:null,extraMasks:0,outcomes:[null,null,null],deathsBoss:[0,0,0],talked:false,gift:0,score:0,scoreBase:0,combo:0,comboT:0,perf:0,ranks:[null,null,null],slowmo:0,zoom:0,slow:0,spdMul:1,ending:null,rs:1,graceT:-9,shake:0,flash:0,glitch:0,aberr:0,hitstop:0});
+  Object.assign(G,{mem:[],bi:0,deaths:0,hits:0,grazes:0,time:0,frags:[false,false,false],soul:{type:'eco',diff:'normal'},karma:0,skills:[],active:null,extraMasks:0,outcomes:[null,null,null],deathsBoss:[0,0,0],talked:false,gift:0,score:0,scoreBase:0,combo:0,comboT:0,perf:0,ranks:[null,null,null],slowmo:0,zoom:0,slow:0,spdMul:1,ending:null,rs:1,graceT:-9,shake:0,flash:0,glitch:0,aberr:0,hitstop:0});
   eb.length=pb.length=lasers.length=haz.length=fx.length=floats.length=threads.length=bubbles.length=0;
-  boss=null;motes.length=0;D.on=false;D.ch=null;D.q=[];D.cb=null;CUT.cb=null;F.said=false;S=calcStats();P=newPlayer();P.x=P.px=In.mx;P.y=P.py=In.my;A.setBarrier(false)}
+  boss=null;motes.length=0;TT.on=false;MP={};D.on=false;D.ch=null;D.q=[];D.cb=null;CUT.cb=null;F.said=false;S=calcStats();P=newPlayer();P.x=P.px=In.mx;P.y=P.py=In.my;A.setBarrier(false)}
 function setDiff(){G.spdMul=G.soul.diff==='suave'?.88:G.soul.diff==='cruel'?1.12:1;S=calcStats()}
 const STAGES={
+  treino:{n:'O espantalho do trigal',go:()=>startTreino()},
+  m0:{n:'Lúmen  ·  O trigal',go:()=>startMapa(0)},
+  m1:{n:'Lúmen  ·  A cidade',go:()=>startMapa(1)},
+  m2:{n:'Lúmen  ·  O jardim do rei',go:()=>startMapa(2)},
   b0:{n:'Selo 1 / 3  ·  Ordálio',go:()=>startBoss(0)},
   s0:{n:'A herança de Ordálio',go:()=>offerSkills(0,afterSkill)},
   b1:{n:'Selo 2 / 3  ·  Alva',go:()=>startBoss(1)},
@@ -74,7 +78,7 @@ function askNew(){const x=W/2-250;menu([{x,y:380,w:500,h:54,label:'APAGAR E RECO
 function resetFight(){
   eb.length=0;pb.length=0;lasers.length=0;haz.length=0;fx.length=0;floats.length=0;threads.length=0;bubbles.length=0;
   boss=MK[G.bi]();boss.max=Math.round(boss.max*S.bossHp);boss.hp=boss.max;boss.climax=false;
-  P.hp=S.masks;P.en=100;P.lock=false;P.inv=1;P.dead=false;P.barA=0;P.cds={};P.parry=0;P.beam=0;P.bl=G.gift||0;boss.stun=0;boss.strain=0;boss.tough=.24;SHARD=null;P.ch=0;BG.kick=0;motes.length=0;ACC.v=0;G.score=G.scoreBase;G.combo=G.comboT=0;G.fs={hits:0,graze:0,perf:0,tier:1,t:0};boss.lag=0;G.slow=0;Mus.energy=0;
+  P.hp=S.masks;P.en=100;P.lock=false;P.inv=1;P.dead=false;P.barA=0;P.cds={};P.parry=0;P.beam=0;P.bl=Math.min(100,(G.gift||0)+(G.bi<3?25*memN(G.bi):0));boss.stun=0;boss.strain=0;boss.tough=.24;SHARD=null;P.ch=0;BG.kick=0;motes.length=0;ACC.v=0;G.score=G.scoreBase;G.combo=G.comboT=0;G.fs={hits:0,graze:0,perf:0,tier:1,t:0};boss.lag=0;G.slow=0;Mus.energy=0;
   F.t=0;F.retry=false;F.said=false;F.boomed=false;F.slam=false;F.outcome='kill';
 }
 function startBoss(i){
@@ -101,12 +105,12 @@ function enterPhase(p){boss.stun=0;boss.strain=0;P.beam=0;SHARD={x:boss.x,y:boss
   if(boss.id===2&&p===2)Music.play('b3b');
   threads.push({gen:director(boss,boss.id===2&&p===2?2.6:1.6),wait:0});
 }
-function playerDie(){
+function playerDie(){if(boss.id===3){P.hp=S.masks;P.inv=2.5;bubble('Epa! Eu espero. Toma o seu rosto de volta.');return}
   P.dead=true;A.setBarrier(false);F.state='dying';F.t=0;G.deaths++;A.die();
   burst(P.x,P.y,C.cyan,40,420,1,4);burst(P.x,P.y,'#f1e6cd',20,300,.8,3);ringFx(P.x,P.y,C.cyan,10,220,.8);
   G.shake=24;G.glitch=1;clearAll(true);threads.length=0;pb.length=0;bubbles.length=0;
 }
-function bossWin(o){
+function bossWin(o){if(boss.id===3){treinoFim();return}
   F.state='win';F.t=0;F.outcome=o;boss.stun=0;P.beam=0;SHARD=null;G.gift=0;G.outcomes[boss.id]=o;G.frags[boss.id]=true;checkpoint(boss.id===2?'final':'s'+boss.id);clearAll(true);threads.length=0;bubbles.length=0;
   G.slowmo=1;G.zoom=2;spawnMotes(boss.x,boss.y+60,40);addScore(2500);closeFight();Music.play(null);Music.sting('victory');A.win();G.flash=.6;G.flashCol=o==='devour'?C.orange:o==='mercy'?C.cyan:'#f1e6cd';
   F.boomed=false;F.said=false;if(o==='mercy')P.hp=Math.min(S.masks,P.hp+1);if(o==='devour')P.en=100;
@@ -116,7 +120,7 @@ function postCutFor(i,k){
   const col={0:{kill:C.orange,mercy:C.cyan,devour:C.orange},1:{kill:'#8fc4b2',mercy:'#f1e6cd',devour:C.orange}}[i][k];
   return[{art:i?'seal2':'seal1',p:{k,col},acc:C.yellow,text:POST[i][k]}];
 }
-function afterBossDialog(){const i=boss.id;playCut(postCutFor(i,F.outcome),()=>showResult(i,()=>goStage(i===2?'final':'s'+i)),'calm')}
+function afterBossDialog(){const i=boss.id;playCut(postCutFor(i,F.outcome),()=>showResult(i,()=>startRelic(i,()=>goStage(i===2?'final':'s'+i))),'calm')}
 
 /* ---------- nota da batalha e recordes ---------- */
 const RANKS={S:{n:'AURORA',c:C.pink,t:'Nem o escuro soube onde você estava.'},A:{n:'CHAMA',c:C.yellow,t:'Você queimou reto, sem pedir licença ao vento.'},B:{n:'LUME',c:C.green,t:'Luz de cozinha às cinco da manhã: pouca, e bastante.'},C:{n:'BRASA',c:C.cyan,t:'Quase apagou. Quase é uma palavra enorme.'}};
@@ -144,21 +148,8 @@ function drawResult(){drawBg('rain');const col=[C.orange,C.cyan,'#a984a6'][RS.i]
     TG(R_.n,W-250,398,26,R_.c,'center');if(G.best)T('melhor nota até hoje',W-250,430,14,C.yellow,'center');
     T(R_.t,W/2,496,18,'#e1dcc7','center')}
   drawMenu();drawFx();drawPlayer()}
-function afterSkill(){goStage(['t0','d','b2'][G.skillBoss])}
-function tutLines(){const m=tutMouse();if(!TOUCH)return m;
-  Object.assign(m[0],{t:'*Arraste o dedo.* Você é esta luzinha. Ela vai aonde você for.',icon:null});
-  Object.assign(m[1],{t:'O botão *FOGO* atira fagulhas. O botão *ESCUDO* põe a mão em volta da chama: o escudo engole o que vier.',icon:null});
-  Object.assign(m[6],{t:m[6].t.replace('na tecla *E*','no botão *CLARÃO*')});return m}
-function tutMouse(){return[
-  {t:'*Mova o mouse.* Você é esta luzinha. Ela vai aonde você for.',free:true,icon:'move'},
-  {t:'Botão *ESQUERDO* atira fagulhas. Botão *DIREITO* põe a mão em volta da chama: o escudo engole o que vier.',free:true,icon:'mouse'},
-  {t:'As duas coisas gastam *ALMA*. Ela volta quando você descansa. E quem descansa um instante solta a próxima fagulha como *lança*.',free:true,icon:'bar'},
-  {t:'Erga o escudo no *último instante*, e o golpe volta para quem mandou.',free:true},
-  {t:'Todo guardião tem um *ponto fraco*, onde o fogo mora. Alinhe-se com ele: ali cada tiro vale o dobro.',free:true},
-  {t:`Você tem *${S.masks} MÁSCARAS*. Cada pancada parte uma. Sem rosto, você acorda de novo no começo da luta.`,free:true,icon:'masks'},
-  {t:'Cada acerto e cada raspão juntam *luz* em volta de você. Quando o anel fechar, solte tudo na tecla *E*.',free:true,icon:'ring'},
-  {t:'Agora silêncio. *Alguém enferrujado se mexeu.*',acc:C.orange}]}
-function beginTutorial(){G.scene='intro';P.hp=S.masks;P.en=100;Music.play('title');menu([]);say(tutLines(),()=>{G.scene='fall';G.fallT=0;Music.play(null)},'center')}
+function afterSkill(){goStage(['m1','m2','b2'][G.skillBoss])}
+function beginTutorial(){goStage('treino')}
 function updateGame(dt){
   G.t+=dt;G.rainT+=dt*(G.rs||1);vidaUpdate(dt);Music.update(dt);
   if(In.credits){if(G.scene==='title'||(G.scene==='end'&&E.st==='stats'))G.credOpen=!G.credOpen}
@@ -168,10 +159,9 @@ function updateGame(dt){
   else if(s==='cross')crossUpdate(dt)
   else if(s==='cut'){updateFx(dt);cutUpdate(dt)}
   else if(s==='test'){TS.t+=dt;updatePlayer(dt,false);updateFx(dt);updateMenu(dt)}
-  else if(s==='intro'){updatePlayer(dt,D.free);updatePB(dt,false);updateFx(dt);dialogUpdate(dt)}
-  else if(s==='fall'){G.fallT+=dt;updatePlayer(dt,false);updateFx(dt);G.shake=Math.min(5,Math.max(G.shake,G.fallT*1.5));G.rs=1+G.fallT*2;
-    if(G.fallT>.2&&Math.random()<dt*10)A.nz(.1,.08,1000);
-    if(G.fallT>3.3){G.flash=1;G.rs=1;goStage('b0')}}
+  else if(s==='relic')relicUpdate(dt);
+  else if(s==='mapa')mapaUpdate(dt);
+  else if(s==='canto')cantoUpdate(dt);
   else if(s==='fight')fightUpdate(dt);
   else if(s==='skill'||s==='final'){G.skillT=(G.skillT||0)+dt;G.finalT=(G.finalT||0)+dt;updatePlayer(dt,false);updateFx(dt);updateMenu(dt)}
   else if(s==='result')resultUpdate(dt);
@@ -179,6 +169,7 @@ function updateGame(dt){
 }
 function fightUpdate(dt){
   const st=F.state;F.t+=dt;updateFx(dt);
+  if(TT.on&&In.skip){treinoFim(true);return}if(st==='treinado'){boss.t+=dt*.3;boss.y=Math.min(300,boss.y+40*dt);updatePlayer(dt,false);dialogUpdate(dt);return}
   if(!(boss.stun>0)){boss.t+=dt;boss.update(dt)}boss.flash=Math.max(0,boss.flash-dt);
   for(const b of bubbles)b.t+=dt;for(let i=bubbles.length-1;i>=0;i--)if(bubbles[i].t>bubbles[i].life)bubbles.splice(i,1);
   const showHp=(st==='dlg'||st==='enter')?boss.max*clamp((F.t-(st==='dlg'?99:0))/1.4,0,1):boss.hp;
@@ -187,7 +178,7 @@ function fightUpdate(dt){
   if(!P.dead)updateMotes(dt);
   if(st==='dlg'){boss.enter=clamp(F.t/2.2,0,1);updatePlayer(dt,false);dialogUpdate(dt);updateMenu(dt);return}
   boss.enter=1;
-  if(st==='enter'){updatePlayer(dt,true);updatePB(dt,false);if(!F.slam&&F.t>.12){F.slam=true;G.zoom=1.4;G.shake=14;A.boom()}if(F.t>1.9){F.state='play';F.t=0;startDirector()}return}
+  if(st==='enter'){updatePlayer(dt,true);updatePB(dt,false);if(!F.slam&&F.t>.12){F.slam=true;G.zoom=1.4;G.shake=14;A.boom()}if(F.t>1.9){F.state='play';F.t=0;if(boss.id===3)threads.push({gen:aula(boss),wait:.4});else startDirector()}return}
   if(st==='play'){
     G.time+=dt;G.fs.t+=dt;updateFeel(dt);for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt);const de=G.slow>0?dt*.45:dt;G.slow=Math.max(0,G.slow-dt);
     if(In.swap)swapActive();if(In.key&&G.active)useActive();if(In.burst)clarao();stunUpdate(dt);beamUpdate(dt);shardUpdate(dt);
@@ -226,6 +217,8 @@ function endUpdate(dt){
 /* ---------- desenho ---------- */
 /* o corpo do guardião é animado "em dois", como desenho animado: 30 poses por segundo; tiros, alma e efeitos seguem na taxa cheia */
 const COR={c:document.createElement('canvas'),t:-1,k:''};
+/* o guardião é um boneco: sombra no palco e fios que sobem para o escuro */
+function cordas(){if(!boss||boss.gone)return;const x=boss.x,y=boss.y,sx=x+(x-P.x)*.05;ctx.save();ctx.globalAlpha=.5*clamp(boss.enter,0,1);ctx.fillStyle='#0a0807';ctx.beginPath();ctx.ellipse(sx,452,230,26,0,0,TAU);ctx.fill();if(boss.id!==3)for(const q of[-1,-.36,.36,1]){const w=Math.sin(G.t*1.3+q*3)*5;for(const[c,l]of[[INK,4],['#b59c72',1.4]]){ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(W/2+(x-W/2)*.4+q*150,-10);ctx.quadraticCurveTo(x+q*190+w,y*.4,x+q*215,y-10);ctx.stroke()}}ctx.restore()}
 function drawBossTwos(){
   if(F.state!=='play'){COR.t=-1;drawBossBody();return}
   ctx.save();bodyPose();
@@ -245,16 +238,15 @@ function drawScene(){
   else if(s==='cross')drawCross()
   else if(s==='cut'){cutDraw();drawFx()}
   else if(s==='test'){drawTest()}
-  else if(s==='intro'){drawBg('rain');drawPB();drawFx();drawPlayer();if(D.free)drawHUD(false);drawDialog()}
-  else if(s==='fall'){drawBg('rain');
-    const tt=G.fallT;titleIn('O PRIMEIRO SELO ACORDOU',W/2,H/2-100,36,C.orange,tt-.5);
-    drawFx();drawPlayer()}
+  else if(s==='relic')drawRelic();
+  else if(s==='mapa')drawMapa();
+  else if(s==='canto')drawCanto();
   else if(s==='fight'){
-    drawBg(boss.theme);dusk(F.state==='dlg'?.3:.46);drawBossTwos();drawWeak();drawHaz();drawLasers();drawEB();drawShard();drawPB();drawBeam();drawCharge();drawMotes2();drawFx();drawPlayer();
+    drawBg(boss.theme);dusk(F.state==='dlg'?.3:.46);cordas();drawBossTwos();drawTreino();drawWeak();drawHaz();drawLasers();drawEB();drawShard();drawPB();drawBeam();drawCharge();drawMotes2();drawFx();drawPlayer();
     bloom(G.bi===2?.17:.26);
     if(F.state==='play'&&P.hp===1&&S.masks>1){const a=(.16+.3*(P.pulse||0))*(CFG.red?.4:1),g=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.85);g.addColorStop(0,'rgba(181,48,40,0)');g.addColorStop(1,`rgba(181,48,40,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-    if(F.state!=='dlg'&&F.state!=='choice')drawHUD(!(F.state==='win'&&F.said));drawBubbles();
-    if(F.state==='dlg'||F.state==='choice'){drawDialog();drawMenu();drawPlayer()}
+    if(F.state!=='dlg'&&F.state!=='choice'&&F.state!=='treinado')drawHUD(!(F.state==='win'&&F.said));drawBubbles();
+    if(F.state==='treinado')drawDialog();if(F.state==='dlg'||F.state==='choice'){drawDialog();drawMenu();drawPlayer()}
     if(F.state==='enter'){const a=Math.min(1,F.t*3)*Math.min(1,(1.9-F.t)*3);
       const o=1-seg(F.t,1.5,.4,Ez.in),w=W*1.1*seg(F.t,.05,.4)*o;ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.025);ctx.fillStyle='rgba(15,12,11,.86)';ctx.beginPath();ctx.moveTo(-w/2,-58);ctx.lineTo(w/2,-66);ctx.lineTo(w/2+20,62);ctx.lineTo(-w/2-20,56);ctx.fill();ctx.fillStyle=boss.col;ctx.fillRect(-w/2,-64,w,3);ctx.fillRect(-w/2,58,w,3);
       if(o>.02){titleIn(boss.name,0,6,58,boss.col,F.t-.12,{a:o});if(!F.retry)T(boss.sub.toLowerCase(),0,42,18,BONE,'center',a*o)}ctx.restore()}
@@ -297,6 +289,6 @@ toTitle();
 /* ganchos de teste: só existem com #teste no endereço */
 if(/teste/.test(location.hash))window.__g={G,F,D,In,UI,OV,CFG,CUT,E:()=>E,TS:()=>TS,get P(){return P},get boss(){return boss},get S(){return S},eb,haz,lasers,pb,fx,threads,
   step(n,dt=1/60){for(let i=0;i<n;i++){if(G.paused||OV.kind)updateMenu(dt,OV);else updateGame(dt);clearIn()}},
-  render,ART,ENDINGS,PRO,POST,postCutFor,SK,LORE,MK,STAGES,goStage,toTitle,newRun,continueRun,loadSave,checkpoint,resetRun,setDiff,setPaused,openOpt,hurt,useActive,motes,rankOf,wrapChars,parseAcc,QUIZ,SOULS,perfect,calcStats,startFinal,startEnding,climaxStart,bossWin,playCut,offerSkills,CR:()=>CR,startCross,mirTurn,mirTrace,MIR,LX,LY,GX,GY,TR,BLM,storyLines,introStart,openStory,LAMPS};
+  render,ART,ENDINGS,PRO,POST,postCutFor,SK,LORE,MK,STAGES,goStage,toTitle,newRun,continueRun,loadSave,checkpoint,resetRun,setDiff,setPaused,openOpt,hurt,useActive,motes,rankOf,wrapChars,parseAcc,QUIZ,SOULS,perfect,calcStats,startFinal,startEnding,climaxStart,bossWin,playCut,offerSkills,CR:()=>CR,startCross,MP:()=>MP,TT,RL:()=>RL,CT:()=>CT,MEMS,PORTA,MUN,startMapa,startRelic,startCanto,startTreino,mpCam,tela,ctPos,LUM,mirTurn,mirTrace,MIR,LX,LY,GX,GY,TR,BLM,storyLines,introStart,openStory,LAMPS};
 if(document.fonts)Promise.all(['400 20px "Londrina Solid"','900 20px "Londrina Solid"','500 20px Alegreya','700 20px Alegreya'].map(f=>document.fonts.load(f))).then(()=>{D.lines=null;CUT.lines=null}).catch(()=>{});
 requestAnimationFrame(frame);

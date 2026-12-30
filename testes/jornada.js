@@ -13,6 +13,11 @@ window.T_={
       for(const h of g.haz){let d=999;if(h.k==='slam')d=Math.abs(x-h.x)-h.w/2;else if(h.k==='tile')d=Math.max(h.x-x,x-h.x-h.w,h.y-y,y-h.y-h.w);else if(h.k==='cur')d=h.st>2?999:Math.hypot(x-h.x,y-h.y)-58;else if(h.k==='win')d=Math.max(Math.abs(x-h.x)-h.w/2,Math.abs(y-h.y-30)-h.h/2);else if(h.k==='del'&&!h.gap)d=Math.abs(x-h.x)-40;if(d<14)c+=70}
       c+=Math.abs(x-b.x)*.02+Math.abs(y-510)*.02+Math.hypot(dx,dy)*.01;if(c<best){best=c;bx=x;by=y}}
     g.In.mx=bx;g.In.my=by;return best},
+  // mapa: visita as memórias da zona e depois a porta, contornando o que estiver no caminho
+  anda(alvo){const g=__g,M=g.MP();let q=alvo;if(!q){const i=g.MEMS.findIndex((m,i)=>m.z===M.z&&!g.G.mem.includes(i));q=i>=0&&M.t<60?g.MEMS[i]:g.PORTA[M.z]}
+    M.pr=M.pr||{x:M.x,y:M.y,t:M.t,l:0,d:1};if(M.t-M.pr.t>.5){if(M.t>1.6&&Math.hypot(M.x-M.pr.x,M.y-M.pr.y)<14){M.pr.l=M.t+1.1;M.pr.d=Math.random()*6.3}M.pr.x=M.x;M.pr.y=M.y;M.pr.t=M.t}
+    let ax=q.x,ay=q.y;if(M.t<M.pr.l){ax=M.x+Math.cos(M.pr.d)*260;ay=M.y+Math.sin(M.pr.d)*260}else{const d=Math.hypot(ax-M.x,ay-M.y);if(d>260){ax=M.x+(ax-M.x)/d*260;ay=M.y+(ay-M.y)/d*260}}
+    const s=g.tela([ax,0,ay],g.mpCam());g.In.mx=Math.max(0,Math.min(960,s.x));g.In.my=Math.max(0,Math.min(640,s.y))},
   play(o){const g=__g;const lim=performance.now()+(o.ms||50000);let n=0,frames=0,seen=new Set(),deaths=0;const choice={mercy:0,devour:1,fight:2}[o.end];
     g.G.god=!!o.god;
     while(n++<o.max&&performance.now()<lim){const s=g.G.scene,f=g.F.state,D=g.UI.items.length;
@@ -25,10 +30,16 @@ window.T_={
         else if(c.st==='echo'){const k=c.seq[c.pos];if(n%12===0){g.In.mx=g.LX(k);g.In.my=g.LY(k);g.In.click=true}g.step(1)}
         else if(c.st==='mir'){const i=c.m.findIndex(m=>m.s&&m.v!==m.want);if(i>=0&&n%12===0){g.In.mx=g.GX(c.m[i].c);g.In.my=g.GY(c.m[i].r);g.In.click=true}g.step(1)}
         else{g.In.click=n%20===0;g.step(1)}}
+      else if(s==='relic'){g.In.mx=n%240<120?860:100;g.In.my=300;g.step(1);if(g.UI.items.length&&g.RL().ok)this.clickMenu(0)}
+      else if(s==='canto'){const q=g.ctPos(Math.min(7,g.CT().n));g.In.mx=q.x;g.In.my=q.y;g.step(1)}
+      else if(s==='mapa'){if(o.pula)g.In.skip=true;else this.anda();g.step(1)}
+      else if(s==='fight'&&f==='treinado'){g.In.click=n%6===0;g.step(1)}
+      else if(s==='fight'&&f==='play'&&g.TT.on&&g.TT.passo<7){const P=g.P,q=g.TT.alvo,p=g.TT.passo;if(q){g.In.mx=q.x;g.In.my=q.y}else if(p===2)this.dodge();else{g.In.mx=g.boss.x;g.In.my=520}
+        g.In.l=p===3?P.en>5:p===5&&P.ch>=1;g.In.r=p===4&&g.eb.some(b=>Math.hypot(b.x-P.x,b.y-P.y)<110);if(p===6)g.In.burst=true;g.step(1);g.In.l=g.In.r=false}
       else if(s==='result'){g.In.key=n%10===0;g.step(1)}
       else if(s==='skill'){const i=o.act?Math.max(0,g.UI.items.findIndex(m=>g.SK[m.id].act)):0;this.clickMenu(i)}
       else if(s==='final'){const i=o.final;if(g.UI.items[i].locked)return{erro:'final travado',karma:g.G.karma};this.clickMenu(i)}
-      else if(s==='end'){if(g.E().st==='stats'){g.render();return{ok:true,end:g.G.ending,karma:g.G.karma,tempo:Math.round(g.G.time),mortes:g.G.deaths,golpes:g.G.hits,skills:g.G.skills.join(),porChefe:g.G.deathsBoss.join(),cenas:[...seen].join(' ')}}g.In.click=n%10===0;g.step(1)}
+      else if(s==='end'){if(g.E().st==='stats'){g.render();return{ok:true,end:g.G.ending,karma:g.G.karma,tempo:Math.round(g.G.time),mem:g.G.mem.length,mortes:g.G.deaths,golpes:g.G.hits,skills:g.G.skills.join(),porChefe:g.G.deathsBoss.join(),cenas:[...seen].join(' ')}}g.In.click=n%10===0;g.step(1)}
       else if(s==='fight'&&f==='dead'){deaths++;if(o.maxDeaths&&deaths>=o.maxDeaths)return{desistiu:true,chefe:g.G.bi,hp:Math.round(g.boss.hp/g.boss.max*100),mortes:deaths};g.step(30);this.clickMenu(o.ajuda&&g.UI.items.length===3?1:0)}
       else if(s==='fight'&&(f==='dlg'||f==='choice')){if(D)this.clickMenu(f==='choice'?choice:(o.reply??0));else{g.In.click=n%6===0;g.step(1)}}
       else if(s==='fight'&&f==='play'){const c=this.dodge();const P=g.P;
