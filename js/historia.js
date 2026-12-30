@@ -272,12 +272,15 @@ function startEnding(e){
 }
 const CREDITS=[
   ['LETRAS','Londrina Solid (Marcelo Magalhães) e Alegreya (Juan Pablo del Peral) — licença OFL, repositório google/fonts'],
-  ['MÚSICA','Faixas originais do OpenGameArt:'],
-  ['','"Dark Descent" e "Colossal Boss Battle Theme" — Matthew Pablo (CC BY 3.0) — matthewpablo.com'],
-  ['','"The Desecrated Temple" — Insydnis (CC BY 3.0)   ·   "Steeps of Destiny" — Alexandr Zhelanov (CC BY 3.0)'],
-  ['','"Demonium" — Alexandr Zhelanov (CC BY 4.0)   ·   "Theme of Com-Mecha" — Matthew Pablo (CC BY 3.0)'],
+  ['MÚSICA','Faixas originais do OpenGameArt, cortadas e normalizadas para este jogo.'],
+  ['','Music by Matthew Pablo — www.matthewpablo.com'],
+  ['','"Dark Descent", "Colossal Boss Battle Theme" e "Theme of Com-Mecha" (CC BY 3.0)'],
+  ['','"The Desecrated Temple" — Insydnis (CC BY 3.0)'],
+  ['','"Steeps of Destiny" (CC BY 3.0) e "Demonium" (CC BY 4.0) — Alexandr Zhelanov'],
+  ['','soundcloud.com/alexandr-zhelanov   ·   youtube.com/c/AlexandrZhelanovsMusic'],
   ['','"Medieval: Exploration", "Harvest Season", temas de vitória e derrota — RandomMind (CC0)'],
-  ['','As faixas foram cortadas e normalizadas.'],
+  ['','Licenças: creativecommons.org/licenses/by/3.0   ·   creativecommons.org/licenses/by/4.0'],
+  ['','Página de cada faixa: github.com/zakivinico/glitch, arquivo LICENCAS.md'],
   ['SONS E CÓDIGO','Efeitos sonoros, cutscenes e arte gerados por código neste jogo.']
 ];
 function drawCredits(){
