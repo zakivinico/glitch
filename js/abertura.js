@@ -25,7 +25,7 @@ function titleBg(t){
   const z=lerp(1.7,1,Ez.back(k))*(1+Math.sin(G.t*.9)*.006);ctx.save();ctx.translate(cx+px*14,cy+py*10);ctx.scale(z,z);ctx.globalAlpha=k;dGlow(0,0,430,C.orange,.3*k);ctx.globalAlpha=k;ctx.translate(-cx,-cy);
   plate('tsun',x=>{x.fillStyle='#a63c26';x.beginPath();for(let i=0;i<=70;i++){const a=i/70*TAU,q=232+((i*37)%7)-3;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.fill()});ctx.restore();
   if(s>.2){const e=1-Ez.out(clamp((s-.2)/1.2,0,1));ctx.save();ctx.translate(0,e*380);cidade3D({k:'t',y:-430,z:-1330,rx:.2,h:.72,f:760});ctx.restore()}
-  // Bento, o passarinho, atravessa o sol de vez em quando
+  // um pássaro, atravessa o sol de vez em quando
   const b=(G.t%13)/5;if(b<1)bird(lerp(-40,W+40,b),150+Math.sin(b*9)*26,1.5,G.t,INK);
   const g=ctx.createLinearGradient(0,330,0,H);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(.35,'rgba(15,12,11,.45)');g.addColorStop(1,'rgba(15,12,11,.6)');ctx.globalAlpha=seg(s,.8,.8);ctx.fillStyle=g;ctx.fillRect(0,330,W,H-330);ctx.globalAlpha=1;
   // lanternas de papel sobem da cidade

@@ -2,11 +2,11 @@
 /* GLITCH — travessias: o caminho entre um guardião e outro, com um enigma em cada um
    0: a rua das lanternas (memória)   1: a escada dos espelhos (luz e reflexo) */
 const LAMPS=[
-  {n:'ZEFA',t:'*Zefa*, a padeira. Varre a mesma calçada desde aquela manhã.'},
-  {n:'TIÃO',t:'*Tião*, o sineiro. A mão ainda puxa uma corda que já caiu.'},
-  {n:'DORA',t:'*Dora* contava as galinhas em voz alta. Parou no sete.'},
-  {n:'BENTO',t:'*Bento*, o passarinho. Dormia no elmo do guarda do portão.'},
-  {n:'INÁCIO',t:'*Inácio*. Antes da coroa, o rei era só um vizinho com esse nome.'}];
+  {n:'TRIGÚRCIA',t:'*Trigúrcia*, a padeira. Deixou a massa crescendo e saiu só para varrer a calçada.'},
+  {n:'BADALÉM',t:'*Badalém*, o sineiro. Foi o primeiro a perceber que faltava uma nota.'},
+  {n:'QUIRIANA',t:'*Quiriana* vendia galinhas e nunca errou uma conta. Está parada no sete.'},
+  {n:'TOLMÉRIO',t:'*Tolmério*, o irmão do porteiro. Naquela noite, estava do lado de fora.'},
+  {n:'ERMENGAR',t:'*Ermengar*. A lanterna do rei é igual às outras. Ele fez questão disso.'}];
 const LX=i=>160+i*160,LY=i=>262+Math.sin(i*2.1)*20;
 /* espelhos: r = '/' ou '\\' que resolve; os outros são distração */
 const MIR=[
@@ -15,7 +15,7 @@ const MIR=[
 const GX=c=>192+c*72,GY=r=>150+r*66;
 let CR={i:0,st:'walk',t:0};
 function startCross(i){G.scene='cross';menu([]);Music.play('calm');CR={i,st:'walk',t:0,rt:0,n:0,err:0,seq:[],pos:0,lit:[0,0,0,0,0],mine:0,lv:0,m:[],note:0,hint:0,rot:0};
-  crSay(i?'Atrás do salão, uma escada. Alguém numerou os degraus a giz, para as crianças. O giz acaba no *duzentos*. A escada, não.':'Do portão ao salão de Alva há uma rua só. O povo de Lúmen continua nela, *parado no meio de um gesto*.')}
+  crSay(i?'A escada do rei desce por dentro da rocha. Alguém numerou os degraus a giz, com letra de criança. *Os números continuam com letra de adulta.*':'A rua das lanternas leva ao salão de Ozminda. As pessoas continuam nela, *cada uma no que estava fazendo*.')}
 function crSay(s){CR.txt=parseAcc(s);CR.lines=null;CR.tt=0}
 const crRead=()=>CR.tt*42>=CR.txt.length;
 function crossEnd(skip){if(CR.over)return;CR.over=true;if(!skip){G.score+=CR.err?1500:2500;G.scoreBase=G.score}goStage(CR.i?'s2':'b1')}
@@ -23,8 +23,8 @@ function crossEnd(skip){if(CR.over)return;CR.over=true;if(!skip){G.score+=CR.err
 function lampRound(){CR.st='show';CR.rt=-.7;CR.pos=0;CR.lit=[0,0,0,0,0];const n=3+CR.n,o=shuffle([0,1,2,3,4]);CR.seq=o.slice(0,n)}
 function lampHit(i){if(CR.st!=='echo')return;CR.lit[i]=1;CR.rt=0;
   if(CR.seq[CR.pos]===i){A.tone(A.penta(i+3),.5,'triangle',.1);ringFx(LX(i),LY(i),C.yellow,14,70,.5);burst(LX(i),LY(i),C.yellow,10,160,.6,3);CR.pos++;
-    if(CR.pos>=CR.seq.length){CR.n++;CR.st=CR.n>=3?'own':'name';CR.rt=0;A.win();crSay(CR.n>=3?'Cinco lanternas, cinco nomes. Sobrou uma no chão, sem nome nenhum. O vidro ainda está morno. *É a sua.*':LAMPS[CR.seq[CR.seq.length-1]].t)}}
-  else{CR.err++;A.lock();G.shake=8;CR.st='wrong';CR.rt=0;crSay(CR.err>1?'A ordem se perdeu. Escute mais uma vez: *a próxima vai respirar* para você.':'O barulho embaralhou a ordem. Escute de novo.')}}
+    if(CR.pos>=CR.seq.length){CR.n++;CR.st=CR.n>=3?'own':'name';CR.rt=0;A.win();crSay(CR.n>=3?'Há um sexto gancho, vazio. O nome gravado embaixo foi raspado pelo tempo. *Só se lê a primeira letra: A.*':LAMPS[CR.seq[CR.seq.length-1]].t)}}
+  else{CR.err++;A.lock();G.shake=8;CR.st='wrong';CR.rt=0;crSay(CR.err>1?'De novo. Desta vez, *a lanterna certa vai piscar* para ajudar.':'Não foi essa a ordem. Escute de novo.')}}
 /* --- espelhos --- */
 function mirLoad(){const L=MIR[CR.lv];CR.st='mir';CR.rt=0;CR.m=L.m.map(([c,r,s],i)=>{const want=s==='/'?1:0,v=s?(L.flip[i]?1-want:want):L.flip[i];return{c,r,s,want,v,a:v?-Math.PI/4:Math.PI/4}});mirTrace()}
 function mirTrace(){const L=MIR[CR.lv];let c=-1,r=L.src,dx=1,dy=0,n=0;const p=[[GX(-1)-60,GY(r)]],lit=new Set();
@@ -33,14 +33,14 @@ function mirTrace(){const L=MIR[CR.lv];let c=-1,r=L.src,dx=1,dy=0,n=0;const p=[[
   CR.path=p;CR.can=lit;CR.open=c>8&&r===L.door;return CR.open&&lit.size===L.c.length}
 function mirTurn(i){if(CR.st!=='mir')return;const m=CR.m[i];m.v=1-m.v;CR.rot++;A.tone(300+m.r*60,.12,'triangle',.07);ringFx(GX(m.c),GY(m.r),C.cyan,10,46,.3);
   if(mirTrace()){CR.st='door';CR.rt=0;CR.lv++;A.win();G.flash=.25;G.flashCol=C.yellow;const x=GX(9)-10,y=GY(MIR[CR.lv-1].door);burst(x,y,C.yellow,40,320,1,4);ringFx(x,y,C.yellow,20,240,.8);
-    crSay(CR.lv>1?'Na última porta, a mesma frase riscada trezentas vezes: *já volto*. A de baixo está pela metade. Foi quando o barulho aprendeu a voz dele.':'Atrás da porta, na parede, a letra do rei: *volto antes de a sopa esfriar*.')}}
+    crSay(CR.lv>1?'Na última porta, marcas de mãos pequenas na altura da maçaneta. *Está trancada por dentro.*':'Na parede, a letra do rei: *Bragamonte fecha. Ozminda vigia. Eu desço. Ninguém conta à menina.*')}}
 function crossUpdate(dt){
   CR.t+=dt;CR.rt+=dt;CR.tt+=dt;parUpdate(dt);fliesUpdate(dt,Math.abs(crVel())*3);updatePlayer(dt,false);updateFx(dt);if(CR.over)return;
   if(In.skip){crossEnd(true);return}
   const go=(In.click||In.key);
   if(CR.st==='walk'){const d=6.4;if(!CR.i){const pos=crPos();for(let k=0;k<9;k++){const x=500+k*330-pos;if(x<P.x&&!(CR.wl||(CR.wl=[]))[k]){CR.wl[k]=G.t;if(x>-40)A.mote(k)}}}
     if(go&&CR.t>.5){if(!crRead())CR.tt=99;else CR.t=Math.max(CR.t,d)}
-    if(CR.t>=d){if(CR.i){crSay('Em cada patamar há cacos do vitral de Alva. *Gire os espelhos* e leve a luz até a porta, passando pelas velas.');mirLoad()}else{crSay('Cada lanterna guarda um nome. *Escute a ordem* em que elas se acendem e toque nelas na mesma ordem.');lampRound()}}
+    if(CR.t>=d){if(CR.i){crSay('Nos patamares há cacos dos vitrais de Ozminda. *Gire os espelhos* e leve a luz até a porta, passando pelas velas.');mirLoad()}else{crSay('Cada lanterna guarda um nome. *Escute a ordem* em que elas se acendem e toque nelas na mesma ordem.');lampRound()}}
     return}
   if(!CR.i){
     CR.lit=CR.lit.map((v,i)=>CR.st==='own'||CR.st==='name'?lerp(v,CR.st==='own'||CR.seq.includes(i)?.9:0,1-Math.exp(-5*dt)):Math.max(0,v-dt*2.1));
@@ -109,13 +109,13 @@ function drawStairs(){
 const crVel=()=>{const e=.05,g=t=>230*Ez.io(clamp(t/6.4,0,1));return(g(CR.t+e)-g(CR.t-e))/(2*e)*.3};
 
 /* ---------- a história até aqui: resumo em língua simples, cresce com a jornada ---------- */
-function storyLines(){const o=G.outcomes,L=['Em Lúmen, luz é memória: cada lanterna guarda o nome de uma pessoa.',
-  'Há trezentos anos o céu trincou e a canção de ninar da cidade *parou numa nota*: é o barulho. Quem o ouve fica preso no último gesto que fez.',
-  'O rei Inácio engoliu o barulho e se fechou atrás de três selos, com um guardião em cada um. Prometeu à filha, Luzia: *já volto*.',
-  'Você é uma faísca sem nome. A cidade só acorda se alguém abrir os selos e responder ao barulho.'];
+function storyLines(){const o=G.outcomes,L=['Em Candúrnia, cada pessoa tem uma lanterna com o próprio nome.',
+  'O rei Ermengar cantava para a filha, Avelim, e parou uma nota antes do fim. A nota virou *a Teima*: quem a ouve fica preso no que estava fazendo.',
+  'Ele a prendeu no corpo e se fechou atrás de três selos. Disse *já volto*. Faz trezentos anos.',
+  'Você é a chama de uma lanterna que caiu no trigal. Se os selos se abrirem, alguém pode terminar a canção.'];
   const how={mercy:'foi *libertado*',devour:'foi *apagado*, e a luz dele agora é sua',kill:'caiu lutando'};
-  ['*Ordálio*, preso no gesto de guardar,','*Alva*, presa no gesto de olhar para a luz,','*O rei*, preso no gesto de segurar a porta,'].forEach((n,i)=>{if(o[i])L.push(n+' '+(i===1?how[o[i]].replace('libertado','libertada').replace('apagado','apagada').replace('dele','dela'):how[o[i]])+'.')});
-  if(memN())L.push('Você já devolveu *'+memN()+' de 9* memórias à cidade.'+(memN()===9?' A última lanterna de Luzia era você.':''));const s=G.scene;L.push('*Agora:* '+(s==='final'?'decida o que fazer com o barulho.':s==='end'?'a história terminou. Há outros finais.':o[2]?'encontre o barulho na sala ao lado.':o[1]?'desça a escada até o trono do rei.':o[0]?'atravesse a rua e encontre Alva, no salão de vidro.':'passe por Ordálio, no portão.'));return L}
+  ['*Bragamonte*, que fechou o portão com gente do lado de fora,','*Ozminda*, que aceitou ficar cega para vigiar a lanterna,','*Ermengar*, que não teve coragem de subir,'].forEach((n,i)=>{if(o[i])L.push(n+' '+(i===1?how[o[i]].replace('libertado','libertada').replace('apagado','apagada').replace('dele','dela'):how[o[i]])+'.')});
+  if(memN())L.push('Memórias encontradas: *'+memN()+' de 9*.'+(memN()===9?' Você saiu da última lanterna de Avelim.':''));const s=G.scene;L.push('*Agora:* '+(s==='final'?'decida o que fazer com a Teima.':s==='end'?'a história terminou. Há outros finais.':o[2]?'suba ao quarto de Avelim.':o[1]?'desça a escada até o trono do rei.':o[0]?'atravesse a cidade até o salão de Ozminda.':'passe por Bragamonte, no portão.'));return L}
 function openStory(){ovMenu('hist',[{x:W/2-150,y:566,w:300,h:46,label:'VOLTAR',fs:20,col:C.yellow,cb:openPause}])}
 function drawStory(t){const e=Ez.back(clamp(t/.5,0,1));ctx.save();ctx.translate(0,(1-e)*H+Math.sin(VT*1.2)*3);paper(120,34,720,512,PAPER,C.orange,10,12);T('A HISTÓRIA ATÉ AQUI',W/2,76,28,INK,'center',1,900,FT);let y=122;const now=storyLines();
   now.forEach((l,i)=>{const ln=wrapChars(parseAcc(l),630,17);drawRuns(ln,165,y,24,17,999,i===now.length-1?'#7a2416':'#2c211b','#a5301f','left');y+=ln.length*24+9});ctx.restore()}

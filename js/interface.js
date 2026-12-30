@@ -43,18 +43,18 @@ function drawPortrait(who,x,y,w,h,col,t){
   ctx.save();ctx.fillStyle='#140f11';ctx.fillRect(x,y,w,h);
   const g=ctx.createRadialGradient(x+w/2,y+h*.5,4,x+w/2,y+h*.5,w*.75);g.addColorStop(0,hexA(col,.4));g.addColorStop(1,'rgba(15,12,11,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
   ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const tk=D.on&&!D.done&&who;ctx.translate(x+w/2,y+h*.56+Math.sin(t*1.6)*2-(tk?Math.abs(Math.sin(t*15))*4:0));ctx.rotate(Math.sin(t*.9)*.03);{const z=1+Math.sin(t*1.6)*.015+(tk?.02:0);ctx.scale(z,z)}
-  if(who==='ORDÁLIO'){
+  if(who==='BRAGAMONTE'){
     dGlow(0,-10,80,C.orange,.35);ctx.save();ctx.translate(0,-4);ctx.scale(.62,.62);ordHead(t,0);ctx.restore();
-  }else if(who==='ALVA'){
+  }else if(who==='OZMINDA'){
     ctx.globalCompositeOperation='source-over';dGlow(0,-4,70,C.cyan,.35);ctx.globalCompositeOperation='source-over';
     for(const q of[-1,1]){ctx.beginPath();ctx.moveTo(q*30,-10);ctx.lineTo(q*74,-52);ctx.lineTo(q*70,12);ctx.lineTo(q*30,10);ctx.closePath();ctx.fillStyle=hexA(C.cyan,.14);ctx.fill();ctx.strokeStyle=C.cyan;ctx.lineWidth=1.6;ctx.stroke()}
     const e=()=>{ctx.beginPath();ctx.moveTo(-40,0);ctx.quadraticCurveTo(0,-60,40,0);ctx.quadraticCurveTo(0,60,-40,0);ctx.closePath()};
     e();ctx.fillStyle='#111515';ctx.fill();ctx.strokeStyle=C.cyan;ctx.lineWidth=2.4;ctx.stroke();
     ctx.globalCompositeOperation='source-over';dGlow(-3,0,22,C.red,.7);dGlow(0,0,22,C.green,.7);dGlow(3,0,22,C.blue,.7);ctx.globalCompositeOperation='source-over';
     ctx.fillStyle='#0f0c0b';ctx.save();ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);ctx.restore();
-  }else if(who==='O REI VAZIO'){
+  }else if(who==='ERMENGAR'){
     dGlow(0,-10,80,VIO,.4);ctx.save();ctx.translate(0,-4);ctx.scale(.58,.58);reiHead(t,0,VIO);ctx.restore();
-  }else if(who==='SEU NONATO'){dGlow(0,-10,80,PALHA,.35);nonHead(t,1.05);
+  }else if(who==='PALHABRÁS'){dGlow(0,-10,80,PALHA,.35);nonHead(t,1.05);
   }else{ // narração: pequena lanterna
     ctx.globalCompositeOperation='source-over';dGlow(0,-8,60,'#db8f32',.45+Math.sin(t*3)*.08);dGlow(0,-8,22,'#f1e6cd',.8);ctx.globalCompositeOperation='source-over';
     ctx.strokeStyle='#db8f32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-30);ctx.lineTo(14,-30);ctx.lineTo(18,-4);ctx.lineTo(-18,-4);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-8,-36);ctx.lineTo(8,-36);ctx.moveTo(0,-36);ctx.lineTo(0,-44);ctx.stroke()}

@@ -1,5 +1,5 @@
 'use strict';
-/* GLITCH — corpos: Alva e o Rei, entalhados com as mesmas peças do Ordálio (máscara de osso, tinta, brasa por dentro) */
+/* GLITCH — corpos: Ozminda e o Rei, entalhados com as mesmas peças do Bragamonte (máscara de osso, tinta, brasa por dentro) */
 const P2=(p,close=1)=>{ctx.beginPath();for(const q of p)ctx.lineTo(q[0],q[1]);if(close)ctx.closePath()};
 const mir=(p,s)=>p.map(q=>[q[0]*s,q[1]]);
 const mix2=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
@@ -10,9 +10,9 @@ function crack(p,col,w,a=1){ctx.save();ctx.globalAlpha*=a;ctx.lineJoin='miter';c
 const CAR={};
 function carve(k,x0,y0,w,h,fn){let c=CAR[k];if(!c){const main=ctx,q=1.8;c=CAR[k]=document.createElement('canvas');c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.scale(q,q);g.translate(-x0,-y0);ctx=g;try{fn()}finally{ctx=main}}ctx.drawImage(c,x0,y0,w,h)}
 
-/* ================= ORDÁLIO ================= */
+/* ================= BRAGAMONTE ================= */
 const IR=['#1e1714','#2f221b','#46311f'],RUST='#b8733a',MOSS='#6b7340';
-/* dedos articulados: osso no Rei, ferro no Ordálio */
+/* dedos articulados: osso no Rei, ferro no Bragamonte */
 function digits(F,t,s,k,c1,c2,V){F.forEach(([ox,oy,an,l,m],i)=>{const c=Math.sin(t*1.5+i*.8+s)*.09-k,a=Math.PI/2-an+c,a2=a+(i>3?-.5:.34*(an>0?1:-.5))-c*2,p=[ox+Math.cos(a)*l,oy+Math.sin(a)*l],q=[p[0]+Math.cos(a2)*m,p[1]+Math.sin(a2)*m],n=(z,b,w)=>[[z[0]-Math.sin(b)*w,z[1]+Math.cos(b)*w],[z[0]+Math.sin(b)*w,z[1]-Math.cos(b)*w]];
   const A=n([ox,oy-4],a,9),B=n(p,a,7.5),D=n(p,a2,8.5);cut(()=>P2([D[0],q,D[1]]),c1,V,1.1);cut(()=>P2([A[0],B[0],B[1],A[1]]),c2,V,1.1);ctx.fillStyle=V;ctx.beginPath();ctx.arc(p[0],p[1],2.6,0,TAU);ctx.fill()})}
 const rivet=(x,y,c=RUST)=>{ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x-.6,y-.6,2.2,0,TAU);ctx.fill()};
@@ -80,7 +80,7 @@ function drawOrd(b){const t=b.t,x=b.x,y=b.y,m=b.mouth,ph=b.phase,sw=b.swing,lh=[
   cut(()=>P2([[-64,-30],[64,-30],[78,-4],[40,12],[0,18],[-40,12],[-78,-4]]),IR[2],RUST,2);
   ctx.save();ctx.translate(Math.sin(t*.8)*2,-58+br);ctx.rotate(Math.sin(t*.7)*.025+sw*.05);ordHead(t,ph);ctx.restore();ctx.restore()}
 
-/* ================= O REI VAZIO ================= */
+/* ================= ERMENGAR ================= */
 const VIO='#a984a6';
 /* trono: um retábulo entalhado, com vãos onde antes havia velas */
 function reiThrone(t,ph,V){carve('trono'+(ph>1),-220,0,440,380,()=>{const f='#19131a',e=ph>1?'#8a4030':'#6b5474';

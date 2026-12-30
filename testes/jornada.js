@@ -15,8 +15,13 @@ window.T_={
     g.In.mx=bx;g.In.my=by;return best},
   // mapa: visita as memórias da zona e depois a porta, contornando o que estiver no caminho
   anda(alvo){const g=__g,M=g.MP();let q=alvo;if(!q){const i=g.MEMS.findIndex((m,i)=>m.z===M.z&&!g.G.mem.includes(i));q=i>=0&&M.t<60?g.MEMS[i]:g.PORTA[M.z]}
-    M.pr=M.pr||{x:M.x,y:M.y,t:M.t,l:0,d:1};if(M.t-M.pr.t>.5){if(M.t>1.6&&Math.hypot(M.x-M.pr.x,M.y-M.pr.y)<14){M.pr.l=M.t+1.1;M.pr.d=Math.random()*6.3}M.pr.x=M.x;M.pr.y=M.y;M.pr.t=M.t}
-    let ax=q.x,ay=q.y;if(M.t<M.pr.l){ax=M.x+Math.cos(M.pr.d)*260;ay=M.y+Math.sin(M.pr.d)*260}else{const d=Math.hypot(ax-M.x,ay-M.y);if(d>260){ax=M.x+(ax-M.x)/d*260;ay=M.y+(ay-M.y)/d*260}}
+    // caminho em grade: busca em largura a partir do alvo, contornando casas e muros
+    const N=36,cx=v=>Math.round((v+860)/N),cy=v=>Math.round(v/N),w=48,h=Math.ceil((g.PORTA[M.z].y+20)/N)+1,ch=M.z+':'+q.x+','+q.y;
+    if(M.rota!==ch){M.rota=ch;const X=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(const o of g.MUN)if(o.hw&&Math.abs(i*N-860-o.x)<o.hw+17&&Math.abs(j*N-o.z)<o.hd+17){X[j*w+i]=1;break}
+      const dd=M.dd=new Int32Array(w*h).fill(-1),f=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!X[j*w+i]&&Math.hypot(i*N-860-q.x,j*N-q.y)<70){dd[j*w+i]=0;f.push(j*w+i)}
+      for(let a=0;a<f.length;a++){const c=f[a],i=c%w,j=c/w|0;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const I=i+u,J=j+v;if(I>=0&&J>=0&&I<w&&J<h&&!X[J*w+I]&&dd[J*w+I]<0){dd[J*w+I]=dd[c]+1;f.push(J*w+I)}}}}
+    let ax=q.x,ay=q.y,i=cx(M.x),j=cy(M.y),melhor=1e9,c=-1;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const k=(j+v)*w+i+u,d=M.dd[k];if(d>=0&&d+Math.hypot((i+u)*N-860-M.x,(j+v)*N-M.y)/N*.5<melhor){melhor=d+Math.hypot((i+u)*N-860-M.x,(j+v)*N-M.y)/N*.5;c=k}}
+    if(c>=0&&M.dd[c]>0){for(let n=0;n<2;n++){const I=c%w,J=c/w|0;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(J+v)*w+I+u;if(I+u>=0&&I+u<w&&M.dd[k]===M.dd[c]-1){c=k;break}}}ax=(c%w)*N-860;ay=(c/w|0)*N;const d=Math.hypot(ax-M.x,ay-M.y)||1,e=Math.max(d,110);ax=M.x+(ax-M.x)/d*e;ay=M.y+(ay-M.y)/d*e}
     const s=g.tela([ax,0,ay],g.mpCam());g.In.mx=Math.max(0,Math.min(960,s.x));g.In.my=Math.max(0,Math.min(640,s.y))},
   play(o){const g=__g;const lim=performance.now()+(o.ms||50000);let n=0,frames=0,seen=new Set(),deaths=0;const choice={mercy:0,devour:1,fight:2}[o.end];
     g.G.god=!!o.god;

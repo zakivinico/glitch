@@ -81,7 +81,7 @@ function palco3D(i){const v=palco(i),fria=['#1d1512','#131a1a','#19141a','#1f171
     entalha(x,v.ch,v.l.concat(din),k,luz)})}
 const CAD=cadeira('#7a5b86'),MES=mesa('#7a5b86');
 
-/* ---------- Lúmen, a maquete: gira devagar em cima de um disco ---------- */
+/* ---------- Candúrnia, a maquete: gira devagar em cima de um disco ---------- */
 const NOTAS=[0,4,7,12,9,7,4],MEL=[0,4,7,12,9,7,4,2];
 const LUM={n:8,ac:[0,0,0,0,0,0,0,0],z:[],ok:false,k:null,ang:0,t:0};
 const VILA=(()=>{const r=mb(12),v=[];for(let i=0;i<8;i++){const h=74+r()*66;v.push({a:i/8*TAU,R:440,w:70+r()*18,h,d:66,c:['#6b4a36','#5a4034','#74503a'][i%3],t:['#8a3a26','#6b3424','#94512c'][i%3],i,r:r()})}

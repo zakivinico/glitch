@@ -1,11 +1,11 @@
 'use strict';
 /* GLITCH — cenas e laço principal */
 const PRO=[
-  {art:'lumen',title:'LÚMEN',tcol:'#eec463',text:'Em Lúmen, luz era memória. Cada pessoa tinha uma lanterna, e cada lanterna guardava *o nome dela*. Enquanto uma ardesse, a outra não se perdia.'},
-  {art:'glitch',acc:C.pink,text:'Numa noite sem vento o céu trincou, feito prato na pia. A cidade cantava para as crianças dormirem, e a canção *parou numa nota*. A nota não quebrava nada. Só repetia.'},
-  {art:'hollow',acc:C.orange,text:'Quem ouvia o barulho ficava preso no último gesto. A padeira varreu a mesma calçada por *quarenta dias*. Depois, por trezentos anos.'},
-  {art:'gate',acc:C.orange,text:'O rei Inácio engoliu o barulho para a filha poder dormir. Trancou-se atrás de *três selos*, com um guardião em cada um. Disse a ela *já volto*, e não voltou. Os guardiões não são maus: *só não conseguem parar*.'},
-  {art:'eco',text:'Hoje, numa lanterna caída, uma faísca abriu os olhos. Não sabia o próprio nome. Sabia *para que lado era a casa*, e que ninguém lá estava acordado.'}
+  {art:'lumen',title:'CANDÚRNIA',tcol:'#eec463',text:'Em Candúrnia, cada pessoa tinha uma lanterna com o próprio nome gravado. Quando alguém morria, a família a mantinha acesa. *Ninguém ali era esquecido.*'},
+  {art:'glitch',acc:C.pink,text:'Numa noite de outono, o rei Ermengar cantava para a filha dormir. Bateram à porta, e ele parou *uma nota antes do fim*. No mesmo instante, o céu trincou.'},
+  {art:'hollow',acc:C.orange,text:'A nota que faltou começou a se repetir. Chamaram aquilo de *a Teima*. Quem a ouvia ficava preso no que estava fazendo: a padeira varreu a mesma calçada por trezentos anos.'},
+  {art:'gate',acc:C.orange,text:'Ermengar prendeu a Teima no próprio corpo e se trancou atrás de *três selos*, com um guardião em cada um. À filha, disse apenas *já volto*.'},
+  {art:'eco',text:'Trezentos anos depois, uma lanterna velha caiu no trigal, do lado de fora dos muros. O vidro quebrou. *A chama não se apagou.*'}
 ];
 let E={st:'epi',t:0};
 const canPause=()=>['cross','cut','test','intro','fall','fight','result','skill','final','end','relic','mapa','canto'].includes(G.scene);
@@ -53,18 +53,18 @@ function resetRun(){
 function setDiff(){G.spdMul=G.soul.diff==='suave'?.88:G.soul.diff==='cruel'?1.12:1;S=calcStats()}
 const STAGES={
   treino:{n:'O espantalho do trigal',go:()=>startTreino()},
-  m0:{n:'Lúmen  ·  O trigal',go:()=>startMapa(0)},
-  m1:{n:'Lúmen  ·  A cidade',go:()=>startMapa(1)},
-  m2:{n:'Lúmen  ·  O jardim do rei',go:()=>startMapa(2)},
-  b0:{n:'Selo 1 / 3  ·  Ordálio',go:()=>startBoss(0)},
-  s0:{n:'A herança de Ordálio',go:()=>offerSkills(0,afterSkill)},
-  b1:{n:'Selo 2 / 3  ·  Alva',go:()=>startBoss(1)},
-  s1:{n:'A herança de Alva',go:()=>offerSkills(1,afterSkill)},
+  m0:{n:'Candúrnia  ·  O trigal',go:()=>startMapa(0)},
+  m1:{n:'Candúrnia  ·  A cidade',go:()=>startMapa(1)},
+  m2:{n:'Candúrnia  ·  O jardim do rei',go:()=>startMapa(2)},
+  b0:{n:'Selo 1 / 3  ·  Bragamonte',go:()=>startBoss(0)},
+  s0:{n:'O que Bragamonte deixou',go:()=>offerSkills(0,afterSkill)},
+  b1:{n:'Selo 2 / 3  ·  Ozminda',go:()=>startBoss(1)},
+  s1:{n:'O que Ozminda deixou',go:()=>offerSkills(1,afterSkill)},
   t0:{n:'A rua das lanternas',go:()=>startCross(0)},
   d:{n:'A escada dos espelhos',go:()=>startCross(1)},
-  s2:{n:'A oferenda das lanternas',go:()=>offerSkills(2,afterSkill)},
-  b2:{n:'Selo 3 / 3  ·  O Rei Vazio',go:()=>startBoss(2)},
-  final:{n:'A última escolha',go:()=>startFinal()}};
+  s2:{n:'O que as lanternas oferecem',go:()=>offerSkills(2,afterSkill)},
+  b2:{n:'Selo 3 / 3  ·  Ermengar',go:()=>startBoss(2)},
+  final:{n:'O quarto de cima',go:()=>startFinal()}};
 function goStage(k,keep){if(!keep)G.talked=false;checkpoint(k);STAGES[k].go()}
 function continueRun(){const o=loadSave();if(!o){toTitle();return}resetRun();for(const k of SAVE_K)if(o[k]!==undefined)G[k]=o[k];setDiff();P.hp=S.masks;goStage(o.stage,true)}
 function newRun(){resetRun();playCut(PRO,startTest,'title')}
@@ -105,7 +105,7 @@ function enterPhase(p){boss.stun=0;boss.strain=0;P.beam=0;SHARD={x:boss.x,y:boss
   if(boss.id===2&&p===2)Music.play('b3b');
   threads.push({gen:director(boss,boss.id===2&&p===2?2.6:1.6),wait:0});
 }
-function playerDie(){if(boss.id===3){P.hp=S.masks;P.inv=2.5;bubble('Epa! Eu espero. Toma o seu rosto de volta.');return}
+function playerDie(){if(boss.id===3){P.hp=S.masks;P.inv=2.5;bubble('Calma. Aqui você pode errar.');return}
   P.dead=true;A.setBarrier(false);F.state='dying';F.t=0;G.deaths++;A.die();
   burst(P.x,P.y,C.cyan,40,420,1,4);burst(P.x,P.y,'#f1e6cd',20,300,.8,3);ringFx(P.x,P.y,C.cyan,10,220,.8);
   G.shake=24;G.glitch=1;clearAll(true);threads.length=0;pb.length=0;bubbles.length=0;
@@ -123,7 +123,7 @@ function postCutFor(i,k){
 function afterBossDialog(){const i=boss.id;playCut(postCutFor(i,F.outcome),()=>showResult(i,()=>startRelic(i,()=>goStage(i===2?'final':'s'+i))),'calm')}
 
 /* ---------- nota da batalha e recordes ---------- */
-const RANKS={S:{n:'AURORA',c:C.pink,t:'Nem o escuro soube onde você estava.'},A:{n:'CHAMA',c:C.yellow,t:'Você queimou reto, sem pedir licença ao vento.'},B:{n:'LUME',c:C.green,t:'Luz de cozinha às cinco da manhã: pouca, e bastante.'},C:{n:'BRASA',c:C.cyan,t:'Quase apagou. Quase é uma palavra enorme.'}};
+const RANKS={S:{n:'SOL A PINO',c:C.pink,t:'Não houve onde se esconder de você.'},A:{n:'FOGARÉU',c:C.yellow,t:'Viram o clarão do outro lado do muro.'},B:{n:'LAMPARINA',c:C.green,t:'Deu para enxergar o caminho.'},C:{n:'TOCO DE VELA',c:C.cyan,t:'Durou o que precisava durar.'}};
 const PAR=[70,95,125];
 function rankOf(i,f){const h=[50,38,26,14][f.hits]??4,t=clamp(25*(2-f.t/PAR[i]),0,25),p=Math.min(15,f.perf*3),k=(f.tier-1)*2.5,v=h+t+p+k;return v>=82?'S':v>=62?'A':v>=40?'B':'C'}
 function loadRec(){try{const o=JSON.parse(localStorage.getItem('glitch_rec')||'{}');return{score:+o.score||0,ranks:Array.isArray(o.ranks)?o.ranks:[null,null,null]}}catch(_){return{score:0,ranks:[null,null,null]}}}
@@ -256,7 +256,7 @@ function drawScene(){
   }
   else if(s==='skill'){
     drawBg('rain');const nm=BN[G.skillBoss],ok=G.outcomes[G.skillBoss];
-    const des=G.skillBoss===2;titleIn(des?'OFERENDA DAS LANTERNAS':'HERANÇA DE '+nm,W/2,80,36,[C.orange,C.cyan,'#a984a6'][G.skillBoss],G.skillT-.3);
+    const des=G.skillBoss===2;titleIn(des?'O QUE AS LANTERNAS OFERECEM':'O QUE DEIXOU '+nm,W/2,80,36,[C.orange,C.cyan,'#a984a6'][G.skillBoss],G.skillT-.3);
     drawMenu();drawFx();drawPlayer()}
   else if(s==='result')drawResult();
   else if(s==='final'){drawFinal()}

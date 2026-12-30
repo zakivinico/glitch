@@ -95,14 +95,14 @@ function drawFlies(){for(const m of CR.fl||[]){const b=.6+.4*Math.sin(m.t*7+m.p)
 function eyes(x,y,s,lx=0,ly=0){const bl=(VT%3.7)<.13?.15:1;ctx.fillStyle=INK;for(const q of[-1,1]){ctx.beginPath();ctx.ellipse(x+q*1.9*s+lx*s,y+ly*s,.95*s,1.5*s*bl,0,0,TAU);ctx.fill()}}
 
 /* ---------- ataques novos ---------- */
-/* Ordálio: paredes de pregos que cruzam o pátio, com uma fresta */
+/* Bragamonte: paredes de pregos que cruzam o pátio, com uma fresta */
 function* a1_wall(b){const n=3+b.phase;let g=clamp(P.y,350,560);
   for(let i=0;i<n;i++){const d=i%2?-1:1;g=clamp(g+rnd(-110,110),340,570);b.swing=1;A.warn();floatGap(d>0?26:W-26,g);yield .55;
     for(let y=285;y<H+10;y+=31)if(Math.abs(y-g)>62)sp(d>0?-16:W+16,y,d>0?0:Math.PI,235+b.phase*12,{k:1,r:7,col:Math.abs(y-g)<95?C.yellow:C.orange});
     A.nz(.2,.06,900);yield 1.35}
   yield 1.6}
 function floatGap(x,y){for(let i=0;i<3;i++)fx.push({k:1,x,y,col:C.cyan,r:4,r2:26+i*16,life:.6+i*.12,max:.6+i*.12})}
-/* Alva: filhotes de mariposa atraídos pela sua luz */
+/* Ozminda: filhotes de mariposa atraídos pela sua luz */
 function* a2_moths(b){const n=9+b.phase*4;
   for(let i=0;i<n;i++){const s=i%2?1:-1;sp(b.x+s*rnd(150,330),b.y+rnd(-20,70),Math.PI/2+rnd(-.5,.5),120,{k:5,r:8,col:i%3?C.cyan:PAPER,sd:rnd(0,6),upd(q,dt){if(q.age<2.6){const a=Math.atan2(P.y-q.y,P.x-q.x),k=dt*1.5;q.vx=lerp(q.vx,Math.cos(a)*175,k);q.vy=lerp(q.vy,Math.sin(a)*175,k)}q.x+=Math.sin(q.age*7+q.sd)*46*dt}});yield .3}
   yield 2.2}

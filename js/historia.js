@@ -1,6 +1,6 @@
 'use strict';
 /* GLITCH — menus, teste de alma, habilidades, lore com escolhas, morte, finais */
-const BN=['ORDÁLIO','ALVA','O REI VAZIO'];
+const BN=['BRAGAMONTE','OZMINDA','ERMENGAR'];
 
 /* ---------- menus clicáveis (a partícula é o cursor) ---------- */
 const UI={items:[],hover:-1,t:0},OV={items:[],hover:-1,t:0,kind:''};
@@ -31,17 +31,17 @@ function drawMenu(UI_=UI){
 
 /* ---------- teste de alma ---------- */
 const QUIZ=[
-  {q:'Há uma porta de pedra no caminho. Do outro lado, alguma coisa respira devagar.',o:[{t:'Bato até a pedra ceder.',c:'chama'},{t:'Encosto o ouvido e respiro junto.',c:'veu',k:1},{t:'Procuro por onde a formiga entra.',c:'eco'}]},
-  {q:'Um bicho pequeno, ferido, morde a sua mão. Ele não solta.',o:[{t:'Fecho a mão.',c:'chama',k:-1},{t:'Espero o medo dele cansar.',c:'veu',k:1},{t:'Sigo andando com ele pendurado.',c:'eco'}]},
-  {q:'Sobrou um fósforo e a noite inteira.',o:[{t:'Acendo agora.',c:'chama'},{t:'Guardo para quem chegar com frio.',c:'veu',k:1},{t:'Uso o cheiro dele para achar a estrada.',c:'eco'}]},
-  {q:'Você acorda numa casa que não lembra. Há duas xícaras na mesa, uma ainda quente.',o:[{t:'Quem esteve aqui vai se explicar.',c:'chama',k:-1},{t:'Sento e bebo a minha.',c:'veu'},{t:'Lavo as duas e espero.',c:'eco',k:1}]},
-  {q:'Por último: de que é feito este sonho?',o:[{t:'De lã. Vim pela história.',d:'suave'},{t:'De madeira. Range, mas aguenta.',d:'normal'},{t:'De faca. Quero contar as cicatrizes.',d:'cruel'}]}
+  {q:'O portão de uma aldeia está fechado. Lá dentro, alguém pede socorro.',o:[{t:'Arrombo.',c:'chama'},{t:'Falo com quem pede, até a voz se acalmar.',c:'veu',k:1},{t:'Dou a volta no muro. Sempre há outra entrada.',c:'eco'}]},
+  {q:'Um ladrão ferido se esconde na sua casa. Os guardas batem à porta.',o:[{t:'Entrego o homem.',c:'chama',k:-1},{t:'Digo que estou sozinha.',c:'veu',k:1},{t:'Demoro a abrir e deixo a janela destrancada.',c:'eco'}]},
+  {q:'Resta um fósforo, e a noite é longa.',o:[{t:'Acendo agora e procuro lenha.',c:'chama'},{t:'Guardo para quem precisar mais do que eu.',c:'veu',k:1},{t:'Espero os olhos se acostumarem.',c:'eco'}]},
+  {q:'Alguém prometeu voltar e não voltou. Anos depois, bate à sua porta.',o:[{t:'Cobro cada ano.',c:'chama',k:-1},{t:'Abro. A conversa fica para depois.',c:'veu',k:1},{t:'Pergunto o que aconteceu, e escuto até o fim.',c:'eco'}]},
+  {q:'Por último: quanto esta noite pode cobrar de você?',o:[{t:'Pouco. Vim pela história.',d:'suave'},{t:'O preço justo.',d:'normal'},{t:'Tudo. Não facilite.',d:'cruel'}]}
 ];
 const SOULS={
-  chama:{n:'ALMA DE CHAMA',col:C.orange,d:'Você entra nas salas pela parede. Deixa cinza no tapete e calor nas cadeiras.',fx:['Fagulhas causam 25% mais dano.','O escudo gasta 12% de alma por segundo.']},
-  veu:{n:'ALMA DE VÉU',col:C.cyan,d:'Você põe a mão em volta da vela antes de sentir o vento.',fx:['Escudo 25% maior e mais barato (7% por segundo).','Fagulhas causam 10% menos dano.']},
-  eco:{n:'ALMA DE ECO',col:C.green,d:'Você chega depois do som. Por isso sabe o que ficou.',fx:['A alma recarrega 40% mais rápido.','Roçar o perigo rende o dobro de alma.']}};
-const DIFFS={suave:{n:'SONHO DE LÃ',fx:'5 máscaras · projéteis 12% mais lentos · chefes com 15% menos vida'},normal:{n:'SONHO DE MADEIRA',fx:'3 máscaras · ritmo padrão'},cruel:{n:'SONHO DE FACA',fx:'3 máscaras · projéteis 12% mais rápidos · chefes com 15% mais vida'}};
+  chama:{n:'TIÇÃO',col:C.orange,d:'Você age primeiro e responde por isso depois.',fx:['Fagulhas causam 25% mais dano.','O escudo gasta 12% de alma por segundo.']},
+  veu:{n:'QUEBRA-VENTO',col:C.cyan,d:'Você se põe entre o golpe e os outros, mesmo quando ninguém pediu.',fx:['Escudo 25% maior e mais barato (7% por segundo).','Fagulhas causam 10% menos dano.']},
+  eco:{n:'RESCALDO',col:C.green,d:'Você espera, observa e continua acesa quando os outros já se apagaram.',fx:['A alma recarrega 40% mais rápido.','Roçar o perigo rende o dobro de alma.']}};
+const DIFFS={suave:{n:'NOITE MANSA',fx:'5 máscaras · projéteis 12% mais lentos · chefes com 15% menos vida'},normal:{n:'NOITE COMUM',fx:'3 máscaras · ritmo padrão'},cruel:{n:'NOITE BRAVA',fx:'3 máscaras · projéteis 12% mais rápidos · chefes com 15% mais vida'}};
 let TS={i:0,sc:{},karma:0,first:null,diff:'normal',phase:'q',t:0};
 function startTest(){G.scene='test';TS={i:0,sc:{chama:0,veu:0,eco:0},karma:0,first:null,diff:'normal',phase:'q',t:0};Music.play('title');showQ()}
 function showQ(){
@@ -59,7 +59,7 @@ function finishTest(){
   best=ties.includes(TS.first)?TS.first:ties[0];
   G.soul={type:best,diff:TS.diff};G.karma=TS.karma;setDiff();
   TS.phase='res';TS.t=0;A.win();G.flash=.5;
-  menu([{x:W/2-190,y:520,w:380,h:50,label:'É ESTA A MINHA ALMA',col:SOULS[best].col,cb:beginTutorial},{x:W/2-190,y:578,w:380,h:40,label:'RESPONDER DE NOVO',col:'#5f8a9c',fs:16,cb:startTest}]);
+  menu([{x:W/2-190,y:520,w:380,h:50,label:'SOU EU',col:SOULS[best].col,cb:beginTutorial},{x:W/2-190,y:578,w:380,h:40,label:'RESPONDER DE NOVO',col:'#5f8a9c',fs:16,cb:startTest}]);
 }
 function drawTest(){
   drawBg('rain');
@@ -80,17 +80,17 @@ function drawTest(){
 
 /* ---------- habilidades ---------- */
 const SK={
-  dupla:{n:'Fagulha Gêmea',f:'Uma foi na frente. A outra não quis ficar só.',d:'Dispara duas fagulhas lado a lado. Atirar gasta 25% mais alma.',col:C.cyan,ic:'twin',apply(s){s.twin=true;s.costS*=1.25}},
-  afia:{n:'Fagulha Afiada',f:'Amolada na pedra do portão, uma noite por vez.',d:'Fagulhas causam 35% mais dano.',col:C.orange,ic:'blade',apply(s){s.dmg*=1.35}},
-  frugal:{n:'Alma Frugal',f:'Quem cresceu no escuro sabe economizar fósforo.',d:'Atirar e erguer o escudo gastam 30% menos alma.',col:C.green,ic:'coin',apply(s){s.costS*=.7;s.costB*=.7}},
-  pulso:{n:'Grito do Vazio',f:'O barulho também tem medo de barulho.',d:'Custa 30 de alma. Apaga todos os projéteis da tela. Recarga: 5 s.',col:'#f1e6cd',ic:'pulse',act:true,cost:30,cdt:5},
-  devora:{n:'Escudo Devorador',f:'Toda pedrada é um pouco de pão.',d:'Cada projétil engolido pelo escudo devolve 0,8 de alma.',col:C.pink,ic:'absorb',apply(s){s.devour=.8}},
-  reflexo:{n:'Escudo Espelho',f:'O vidro só devolve o que recebeu.',d:'Cada projétil engolido volta como fagulha teleguiada (2 de dano).',col:C.violet,ic:'mirror',apply(s){s.reflect=true}},
-  tempo:{n:'Dilatação',f:'Entre um tique e outro cabe uma vida.',d:'Custa 30 de alma. Desacelera todo o perigo por 3 s. Recarga: 8 s.',col:C.violet,ic:'clock',act:true,cost:30,cdt:8},
-  coracao:{n:'Coração de Alma',f:'Bate mais forte quando ninguém está olhando.',d:'A alma recarrega 50% mais rápido e começa após 0,3 s de descanso.',col:C.red,ic:'heart',apply(s){s.regen*=1.5;s.regenDelay=.3}},
-  casca:{n:'Casca Extra',f:'Sobrou um rosto. Serviu.',d:'Ganha +1 máscara máxima.',col:'#ecdfca',ic:'mask',apply(s){s.masks+=1}},
-  amplo:{n:'Véu Amplo',f:'Cabem dois debaixo deste xale.',d:'O escudo de alma fica 30% maior.',col:C.cyan,ic:'veil',apply(s){s.barR*=1.3}},
-  salto:{n:'Passo Etéreo',f:'Por um instante, você ainda não nasceu.',d:'Custa 20 de alma. 1 segundo de invulnerabilidade. Recarga: 4 s.',col:C.yellow,ic:'dash',act:true,cost:20,cdt:4}
+  dupla:{n:'Irmã de Faísca',f:'Onde vai uma, vai a outra.',d:'Dispara duas fagulhas lado a lado. Atirar gasta 25% mais alma.',col:C.cyan,ic:'twin',apply(s){s.twin=true;s.costS*=1.25}},
+  afia:{n:'Pedra de Amolar',f:'Bragamonte afiava o prego toda noite.',d:'Fagulhas causam 35% mais dano.',col:C.orange,ic:'blade',apply(s){s.dmg*=1.35}},
+  frugal:{n:'Pavio Poupado',f:'Inverno se atravessa com pouco.',d:'Atirar e erguer o escudo gastam 30% menos alma.',col:C.green,ic:'coin',apply(s){s.costS*=.7;s.costB*=.7}},
+  pulso:{n:'Basta',f:'Dito uma vez, sem levantar a voz.',d:'Custa 30 de alma. Apaga todos os projéteis da tela. Recarga: 5 s.',col:'#f1e6cd',ic:'pulse',act:true,cost:30,cdt:5},
+  devora:{n:'Fome de Ferro',f:'O que vem contra você também alimenta.',d:'Cada projétil engolido pelo escudo devolve 0,8 de alma.',col:C.pink,ic:'absorb',apply(s){s.devour=.8}},
+  reflexo:{n:'Troco',f:'Ozminda nunca ficou devendo.',d:'Cada projétil engolido volta como fagulha teleguiada (2 de dano).',col:C.violet,ic:'mirror',apply(s){s.reflect=true}},
+  tempo:{n:'Hora Morta',f:'Aquela em que ninguém passa na rua.',d:'Custa 30 de alma. Desacelera todo o perigo por 3 s. Recarga: 8 s.',col:C.violet,ic:'clock',act:true,cost:30,cdt:8},
+  coracao:{n:'Fole',f:'Um sopro, e a brasa responde.',d:'A alma recarrega 50% mais rápido e começa após 0,3 s de descanso.',col:C.red,ic:'heart',apply(s){s.regen*=1.5;s.regenDelay=.3}},
+  casca:{n:'Rosto de Sobra',f:'Era de alguém. Não perguntaram de quem.',d:'Ganha +1 máscara máxima.',col:'#ecdfca',ic:'mask',apply(s){s.masks+=1}},
+  amplo:{n:'Capote',f:'Largo o bastante para mais um.',d:'O escudo de alma fica 30% maior.',col:C.cyan,ic:'veil',apply(s){s.barR*=1.3}},
+  salto:{n:'Vão da Porta',f:'Nem dentro, nem fora. Ninguém acerta.',d:'Custa 20 de alma. 1 segundo de invulnerabilidade. Recarga: 4 s.',col:C.yellow,ic:'dash',act:true,cost:20,cdt:4}
 };
 for(const k in SK)SK[k].id=k;
 const SKPOOL=[['dupla','afia','frugal','pulso'],['devora','reflexo','tempo','coracao'],['casca','amplo','salto','afia']];
@@ -150,30 +150,30 @@ function useActive(){
 /* ---------- lore com escolhas ---------- */
 const LORE=[
   {soulAt:5,
-   soul:{chama:'Você traz fogo. Cuidado com o ninho.',veu:'Você chega coberta. Eu também tinha frio, no começo.',eco:'Você tem o passo de alguém que passou aqui. Ou de todos.'},
-   choice:[{t:'"Eles não vêm. Pode sentar."',k:1,r:'Sentar... Eu não dobro os joelhos desde a chuva grande.'},{t:'"Só preciso passar."',k:0,r:'Todos só precisam. É para isso que serve um portão.'},{t:'"Essa lâmpada no seu peito. Eu quero."',k:-1,r:'Então ela ainda está acesa? Ninguém tinha me contado.'}],
-   climax:{line:'O nome dele era Bento. O passarinho. Eu *lembrei*.',opts:[{id:'mercy',t:'RENDER A GUARDA: "Eu fico no seu lugar um pouco."',k:2},{id:'devour',t:'TOMAR a lâmpada do peito dele',k:-2},{id:'fight',t:'TERMINAR a luta',k:0}]},
-   mercy:[{t:'Você fica? Então eu vou só até ali, ver se o rio continua.'},{t:'Se alguém voltar... não. Deixa. Se alguém voltar, a porta está aberta.'},{n:1,t:'Ele larga o prego, e a terra suspira. Você libertou o *SELO DO PORTÃO*.'}],
-   devour:[{t:'Ah. Então era isso que me mantinha de pé.'},{t:'Cuide para ela não... para ela não...'},{n:1,t:'Você tomou o *SELO DO PORTÃO*. Por dentro, você agora tem um pouco de ferrugem.'}],
+   soul:{chama:'Você vem disposta a queimar a madeira. Muita gente quis. Do lado de fora.',veu:'Você protege essa chama com a mão. Eu fazia isso com a lamparina do meu irmão.',eco:'Você anda devagar. Quem anda devagar escuta. Então deve estar ouvindo as batidas.'},
+   choice:[{t:'"Você cumpriu uma ordem. Agora pode parar."',k:1,r:'Foi o que eu disse a mim mesmo. Não ajudou.'},{t:'"Eu só preciso passar."',k:0,r:'Eles também só precisavam passar.'},{t:'"Você deixou todos morrerem. Saia da frente."',k:-1,r:'Deixei. Venha me tirar.'}],
+   climax:{line:'Um deles era Tolmério. *Meu irmão.* Ele não bateu. Só ficou tocando.',opts:[{id:'mercy',t:'ABRIR o portão e segurá-lo aberto para ele',k:2},{id:'devour',t:'ARRANCAR a lâmpada do peito dele',k:-2},{id:'fight',t:'TERMINAR a luta',k:0}]},
+   mercy:[{t:'Está ventando do outro lado. Eu tinha esquecido que havia outro lado.'},{t:'Vou procurar os nomes. Alguém deve ter enterrado essa gente.'},{n:1,t:'Ele deixa o prego no chão e sai devagar. Você libertou o *SELO DO PORTÃO*.'}],
+   devour:[{t:'Leve. Ela só servia para eu enxergar o que fiz.'},{n:1,t:'A armadura fica de pé, vazia. Você tomou o *SELO DO PORTÃO*.'}],
    hints:['Antes do prego vem um risco no chão. Saia do risco, depois atire.','A mão de ferro avisa a coluna onde vai cair. Dê um passo para o lado.','A lâmpada no peito é onde dói em dobro.','Erga o escudo no instante do impacto. A pancada volta para quem mandou.']},
   {soulAt:5,
-   soul:{chama:'Que calor. Você também não sabe parar, sabe?',veu:'Você traz sombra debaixo do braço. Faz tempo que ninguém me traz sombra.',eco:'Você faz o barulho que eu fazia, quando batia no vidro.'},
-   choice:[{t:'"Eu descrevo para você o que eu vejo."',k:1,r:'Comece pelo azul. Não... comece pelo chão.'},{t:'"O que você vê agora?"',k:0,r:'A mesma lanterna. Sempre a mesma. Ela não envelhece.'},{t:'"Me ensine a brilhar assim."',k:-1,r:'É fácil. Você deixa de ter costas.'}],
-   climax:{line:'Está caindo um pó prateado. Sou eu? *Que bonito.*',opts:[{id:'mercy',t:'SOPRAR a luz, como se sopra uma vela',k:2},{id:'devour',t:'BEBER a luz até o fim',k:-2},{id:'fight',t:'TERMINAR a luta',k:0}]},
-   mercy:[{t:'Oh. Tem um teto. E tem um buraco no teto.'},{t:'E no buraco tem... quantas são? Conte comigo. Uma. Duas.'},{n:1,t:'Ela ainda contava quando você saiu. Você libertou o *SELO DA LUZ*.'}],
-   devour:[{t:'Vai clarear por dentro. No início a gente acha que é alegria.'},{n:1,t:'Você tomou o *SELO DA LUZ*. A sua sombra parou de te seguir.'}],
+   soul:{chama:'Você queima depressa. Eu também tinha pressa, nessa idade.',veu:'Você se cobre para falar comigo. É educação ou é medo?',eco:'Você esperou eu terminar a frase. Quase ninguém espera.'},
+   choice:[{t:'"Diga o que quer que eu descreva. Eu enxergo por você."',k:1,r:'O teto. Ninguém nunca me contou como ficou o teto.'},{t:'"Valeu a pena?"',k:0,r:'Pergunta de gente jovem. Pergunte se eu faria de novo.'},{t:'"Você se cegou por nada."',k:-1,r:'Talvez. Mas foi por minha conta. E você, obedece a quem?'}],
+   climax:{line:'A lanterna está se apagando. *Não sei quem eu sou* sem ela.',opts:[{id:'mercy',t:'COBRIR a lanterna e ficar com ela no escuro',k:2},{id:'devour',t:'BEBER a luz da lanterna',k:-2},{id:'fight',t:'TERMINAR a luta',k:0}]},
+   mercy:[{t:'Não solte ainda. Estou me acostumando.'},{t:'O salão é maior do que eu lembrava. Escute como a voz demora a voltar.'},{n:1,t:'Ela dobra as asas e adormece. Você libertou o *SELO DO VIDRO*.'}],
+   devour:[{t:'Fique com ela, então. Vai notar que ela não esquenta ninguém.'},{n:1,t:'O salão se apaga atrás de você. Você tomou o *SELO DO VIDRO*.'}],
    hints:['Entre um raio e outro sobra um corredor. Espere nele.','Os raios que giram têm três braços. Ande em círculo, junto com o vão.','O centro do olho é onde dói em dobro.','Descanse os dedos quando ela mudar de ataque. A alma volta depressa.']},
-  {soulAt:5,
-   soul:{chama:'Você arde. Ele adora quem arde. Queima igual a papel.',veu:'Você se cobre bem. Eu usava um manto assim, quando havia ombros.',eco:'Você repete os meus passos na escada. Um degrau atrás. Sempre um degrau.'},
-   choice:[{t:'"Eu vim jantar."',k:1,r:'... Tem sopa. Deve ter sopa. Ninguém nunca veio.'},{t:'"Quem está falando agora?"',k:0,r:'Boa pergunta. Guarde. Vai precisar dela.'},{t:'"Esse trono está desperdiçado."',k:-1,r:'Foi o que ele me disse. Com essa mesma voz.'}],
-   climax:{line:'Por favor. *Depressa.* Eu consigo segurar a porta por mais uma frase.',opts:[{id:'mercy',t:'SEGURAR A PORTA com ele',k:2},{id:'devour',t:'PEGAR A COROA enquanto ele não olha',k:-2},{id:'fight',t:'TERMINAR a luta',k:0}]},
-   mercy:[{t:'A sua mão é tão pequena. Como é que a porta parou?'},{t:'Éramos dois. Era só isso que faltava. *Dois.*'},{n:1,t:'O manto se esvazia devagar, feito roupa no varal. Você libertou o *SELO DO VAZIO*.'}],
-   devour:[{t:'Leve. Eu avisaria, mas quem avisa já não mora aqui.'},{n:1,t:'Você tomou o *SELO DO VAZIO*. A coroa serviu. Não devia ter servido.'}],
+  {soulAt:6,
+   soul:{chama:'Você quer resolver isto depressa. Eu também quis.',veu:'Você se protege bem. Eu me protegi tanto que não sobrou ninguém aqui dentro.',eco:'Você escuta antes de agir. Se eu tivesse escutado, ouviria os passos dela lá em cima.'},
+   choice:[{t:'"Ela esperou por você."',k:1,r:'Eu sei. Era isso que eu não queria ouvir de ninguém.'},{t:'"Com quem eu estou falando agora?"',k:0,r:'Comigo. Aproveite. Não dura muito.'},{t:'"Você não merece esse trono."',k:-1,r:'Ninguém merece. Por isso ele está sempre ocupado.'}],
+   climax:{line:'Ainda consigo prendê-la por um instante. *Decida depressa.*',opts:[{id:'mercy',t:'SEGURAR a Teima junto com ele',k:2},{id:'devour',t:'TOMAR a coroa enquanto ele a contém',k:-2},{id:'fight',t:'TERMINAR a luta',k:0}]},
+   mercy:[{t:'Você também está segurando. Por que alguém faria isso?'},{t:'Eu nunca pedi ajuda. Achei que rei não podia.'},{n:1,t:'Ele solta o ar devagar e fecha os olhos. Você libertou o *SELO DO TRONO*.'}],
+   devour:[{t:'Você ainda pode largar. Eu também podia.'},{n:1,t:'A coroa fecha na sua medida. Você tomou o *SELO DO TRONO*.'}],
    hints:['Quebre as máscaras que caem: elas soltam centelhas e abrem o caminho dos tiros.','Das colunas de lanças, duas ficam mansas. Vá para o tracejado claro.','Os anéis voltam. Fique perto do meio quando eles mudarem de cor.','A esfera com dentes atravessa o escudo. Mantenha distância até ela estourar.']}
 ];
-const POST={0:{kill:'A armadura ajoelha e não faz barulho. Dentro dela não havia ninguém: só a lâmpada, e o ninho vazio de *Bento*.',mercy:'Ordálio desce a estrada devagar, estranhando os próprios joelhos. Um passarinho pousa no elmo. Pode ser neto do outro.',devour:'A lâmpada passa do peito dele para o seu. O portão range sozinho, como um cachorro que não entendeu.'},
-  1:{kill:'As asas caem em cacos. Em cada caco há uma janela, e em cada janela alguém acabou de sair.',mercy:'Alva dobra as asas e fica olhando o buraco no teto. De vez em quando ri, e perde a conta, e recomeça.',devour:'Ela apaga. Você acende. O salão agora tem uma lanterna só, e a porta está cheia de mariposas.'},
-  2:'O trono fica vazio de verdade. Na sala ao lado, trezentos anos depois, a sopa esfria.'};
+const POST={0:{kill:'A armadura cai de joelhos. Dentro dela só há uma lâmpada acesa e *quarenta e dois riscos*, feitos com a unha.',mercy:'Bragamonte atravessa o portão sem olhar para trás. No trigal, ele se abaixa e começa a procurar.',devour:'A lâmpada passa para o seu peito. Agora você também ouve *alguém batendo*, bem baixo.'},
+  1:{kill:'Os vitrais caem todos de uma vez. Ozminda não se protege. Só vira o rosto para onde antes estava a luz.',mercy:'Ozminda dorme no salão escuro. Pela primeira vez, a cidade tem *uma noite de verdade*.',devour:'Sem a lanterna, o salão some. Você brilha mais do que antes e *já não vê o próprio rastro*.'},
+  2:'O manto fica no trono. Do outro lado da parede, alguém repete, baixinho, *o começo de uma canção*.'};
 function buildIntro(i){
   const b=boss,L=LORE[i],sp0=b.intro.find(x=>x.w),arr=b.intro.slice();
   arr.splice(L.soulAt,0,{w:b.name,c:b.col,p:sp0.p,t:L.soul[G.soul.type]});
@@ -188,7 +188,7 @@ function outcomeLines(i,k){
 function climaxStart(){
   const L=LORE[boss.id],sp0=boss.intro.find(x=>x.w);
   boss.climax=true;boss.stun=0;P.beam=0;F.state='choice';F.t=0;F.outcome='fight';clearAll(true);threads.length=0;bubbles.length=0;G.flash=.4;G.flashCol='#f1e6cd';G.slowmo=.6;G.zoom=1.2;A.phase();
-  say([{w:boss.name,c:boss.col,p:sp0.p,t:L.climax.line},{w:'',c:'#5f8a9c',t:'A luta para no meio de um gesto. Há tempo para uma coisa só.',prompt:'QUAL?',ch:L.climax.opts.map(o=>({t:o.t,k:o.k,fn:()=>{F.outcome=o.id}}))}],()=>{
+  say([{w:boss.name,c:boss.col,p:sp0.p,t:L.climax.line},{w:'',c:'#5f8a9c',t:'O golpe não vem. Há tempo para uma decisão.',prompt:'O QUE VOCÊ FAZ?',ch:L.climax.opts.map(o=>({t:o.t,k:o.k,fn:()=>{F.outcome=o.id}}))}],()=>{
     if(F.outcome==='fight'){F.state='play';F.t=0;threads.push({gen:director(boss,.8),wait:0})}
     else{boss.hp=0;bossWin(F.outcome)}});
 }
@@ -201,8 +201,8 @@ function deadInit(){
     shards:Array.from({length:16},()=>({a:rnd(0,TAU),r:rnd(0,60),vx:rnd(-90,90),vy:rnd(-220,-40),rot:rnd(-4,4),s:rnd(6,16)}))};
   G.deathsBoss[boss.id]++;const n=G.deathsBoss[boss.id];checkpoint('b'+G.bi);
   Music.play('title');Music.sting('defeat');
-  const it=[{x:W/2-200,y:0,w:400,h:54,label:'ABRIR OS OLHOS',col:C.cyan,cb:retryFight}];
-  if(n>=2&&G.extraMasks<2)it.push({x:W/2-200,y:0,w:400,h:54,label:'PEDIR UM ROSTO EMPRESTADO',sub:'+1 máscara pelo resto da jornada',col:C.green,cb:()=>{G.extraMasks++;S=calcStats();checkpoint('b'+G.bi);retryFight()}});
+  const it=[{x:W/2-200,y:0,w:400,h:54,label:'LEVANTAR',col:C.cyan,cb:retryFight}];
+  if(n>=2&&G.extraMasks<2)it.push({x:W/2-200,y:0,w:400,h:54,label:'ACEITAR MAIS UM ROSTO',sub:'+1 máscara pelo resto da jornada',col:C.green,cb:()=>{G.extraMasks++;S=calcStats();checkpoint('b'+G.bi);retryFight()}});
   it.push({x:W/2-200,y:0,w:400,h:54,label:'VOLTAR AO TÍTULO',col:C.red,cb:toTitle});
   it.forEach((m,i)=>m.y=436+i*62);menu(it);
 }
@@ -229,43 +229,43 @@ function saveEnd(e){try{const a=loadEnds();if(!a.includes(e)){a.push(e);localSto
 function startFinal(){
   G.scene='final';G.finalT=0;Music.play('title');const k=G.karma;
   menu([
-    {x:W/2-300,y:360,w:600,h:60,label:'"JÁ VOLTO."',sub:'Sentar no trono e segurar o barulho, sozinha.',col:C.cyan,cb:()=>startEnding('selo')},
-    {x:W/2-300,y:430,w:600,h:60,label:'"SENTA COM A GENTE."',sub:k>=3?'Chamar os três guardas para a mesa. Pôr mais um prato.':'(você deixou portas demais fechadas pelo caminho)',col:C.yellow,locked:k<3,cb:()=>startCanto(()=>startEnding('luz'))},
-    {x:W/2-300,y:500,w:600,h:60,label:'"ISTO AGORA É MEU."',sub:k<=-3?'Pôr a coroa. Deixar que ele entre.':'(a coroa olha para você e não abre)',col:C.red,locked:k>-3,cb:()=>startEnding('vazio')}
+    {x:W/2-300,y:360,w:600,h:60,label:'FICAR NO LUGAR DELE',sub:'Sentar no trono e prender a Teima em você.',col:C.cyan,cb:()=>startEnding('selo')},
+    {x:W/2-300,y:430,w:600,h:60,label:'TERMINAR A CANÇÃO',sub:k>=3?'Cantar com eles a nota que Ermengar não cantou.':'(não sobrou quem cante com você)',col:C.yellow,locked:k<3,cb:()=>startCanto(()=>startEnding('luz'))},
+    {x:W/2-300,y:500,w:600,h:60,label:'FICAR COM A COROA',sub:k<=-3?'Uma cidade inteira que obedece. Basta deixar a Teima entrar.':'(a coroa não reconhece você)',col:C.red,locked:k>-3,cb:()=>startEnding('vazio')}
   ]);
 }
 function drawFinal(){
   drawBg(2);
-  titleIn('A SALA AO LADO',W/2,76,36,C.yellow,G.finalT-.4);
-  const ln=wrapChars(parseAcc('Os selos se abriram e o barulho saiu do rei. Não tem rosto, então pega emprestado o seu. É a canção de Luzia, presa numa nota. Repetia porque *ninguém nunca respondeu*. O que você diz a ele?'),700,19);drawRuns(ln,W/2,150,28,19,999,'#e1dcc7',C.cyan,'center');
+  titleIn('O QUARTO DE CIMA',W/2,76,36,C.yellow,G.finalT-.4);
+  const ln=wrapChars(parseAcc('Vinte degraus acima do trono há um quarto de criança. A Teima chegou antes de você. Está parada junto à janela, repetindo a mesma nota, *como quem espera alguém continuar*.'),700,19);drawRuns(ln,W/2,150,28,19,999,'#e1dcc7',C.cyan,'center');
   // medidor de karma
-  const bx=W/2-220,by=250,bw=440;T('LUZ',bx-12,by+8,13,C.yellow,'right',1,700,FT);T('SOMBRA',bx+bw+12,by+8,13,C.red,'left',1,700,FT);
+  const bx=W/2-220,by=250,bw=440;T('CLEMÊNCIA',bx-12,by+8,13,C.yellow,'right',1,700,FT);T('COBIÇA',bx+bw+12,by+8,13,C.red,'left',1,700,FT);
   const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,C.yellow);g.addColorStop(.5,'#5f8a9c');g.addColorStop(1,C.red);ctx.fillStyle=g;ctx.fillRect(bx,by+4,bw,8);
   const px=bx+bw*(1-clamp((G.karma+9)/18,0,1));ctx.fillStyle='#f1e6cd';ctx.beginPath();ctx.arc(px,by+8,9,0,TAU);ctx.fill();ctx.globalCompositeOperation='source-over';dGlow(px,by+8,24,'#f1e6cd',.7);ctx.globalCompositeOperation='source-over';
   {const g=ctx.createLinearGradient(0,320,0,400);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(1,'rgba(15,12,11,.78)');ctx.fillStyle=g;ctx.fillRect(0,320,W,H-320)}
   drawMenu();drawFx();drawPlayer();
 }
 const ENDINGS={
-  luz:{title:'FINAL VERDADEIRO: A MESA POSTA',col:C.yellow,mus:'calm',
-    slides:[{art:'luzA',title:'QUATRO',tcol:C.yellow,text:'O barulho saiu da fenda e procurou uma casa. Encontrou *quatro pares de mãos*. Olhou uma por uma. E sentou no chão, feito criança.'},
-      {art:'alvorada',p:{k:'luz'},text:'Ele só queria que alguém respondesse. Você cantou a nota que faltava, e Lúmen cantou junto: uma lanterna, depois outra. A padeira parou de varrer e disse *bom dia*.'},
-      {art:'vidro',text:'Você achou a casa. Era do lado que você pensava. Em cima da mesa há *uma xícara ainda quente*, e do outro lado do vidro, alguém que veio até aqui com você.'}],
-    epi:[{t:'Ordálio abriu uma pousada. Não tem portão.'},{t:'Alva já contou nove mil estrelas. Desconfia que repetiu algumas.'},{t:'O homem que foi rei lava a louça. Ninguém pediu.'},{t:'O barulho dorme na padaria. Às vezes, de noite, ele *canta*.',acc:C.yellow},{t:'E a faísca ganhou um nome de batismo. É o seu.',acc:C.yellow},{t:'Obrigado por trazer a luz até aqui.'}]},
-  selo:{title:'FINAL: JÁ VOLTO',col:C.cyan,mus:'soft',
-    slides:[{art:'selo',title:'JÁ VOLTO',tcol:C.cyan,text:'Você sobe no trono. Os pés não alcançam o chão. O barulho se enrosca no seu colo e, pela primeira vez em trezentos anos, *dorme*.'},
-      {art:'alvorada',p:{k:'selo'},text:'Lá em cima as lanternas se acendem, uma por uma, cada qual com o seu nome. *Falta uma.* Ninguém dá pela falta.'},
-      {art:'vidro',text:'Só a padeira, ao fechar a porta, deixa uma vela na janela. Não sabe para quem. Diz para o escuro: *quando quiser*.'}],
-    epi:[{t:'Quem segura o silêncio não pode contar a ninguém.'},{t:'Era um trabalho para dois. Você soube disso no primeiro inverno.'},{t:'Na escada, alguém continuou os números a giz. Já passou do trezentos.',acc:C.yellow},{t:'Obrigado por trazer a luz até aqui.'}]},
-  vazio:{title:'FINAL: A COROA SERVIU',col:C.red,mus:'dark',
-    slides:[{art:'coroa',title:'SERVIU',tcol:C.red,text:'A coroa fecha sozinha, como uma boca. O barulho entra em você e acende a luz da sala. *Ele conhece o caminho.*'},
-      {art:'escuro',text:'Lúmen inteira se acende, na mesma cor, na mesma hora. A padeira varre. O padre varre. *As crianças varrem.* Que cidade limpa.'},
-      {art:'novoRei',text:'Muito depois, numa lanterna caída, uma faísca abre os olhos. Você sente o calor dela descendo a escada. *Você pede que ela não chegue perto.*'}],
-    epi:[{t:'O próximo a falar não será você.',acc:C.red},{t:'Havia uma xícara quente em algum lugar.'},{t:'Alguma coisa em você ainda sabe para que lado era a casa.',acc:C.yellow},{t:'Obrigado por trazer a luz até aqui.'}]}
+  luz:{title:'FINAL VERDADEIRO: A CANÇÃO INTEIRA',col:C.yellow,mus:'calm',
+    slides:[{art:'luzA',title:'A ÚLTIMA NOTA',tcol:C.yellow,text:'Bragamonte cantou mal. Ozminda corrigiu o tom. Ermengar *não conseguiu começar*, e os outros esperaram por ele.'},
+      {art:'alvorada',p:{k:'luz'},text:'Quando a canção acabou, a Teima não tinha mais o que repetir. Na rua, Trigúrcia largou a vassoura, olhou para as mãos velhas e *foi acender o forno*.'},
+      {art:'vidro',text:'Nem tudo voltou. Há camas vazias e gente que acordou sem ninguém. Mas naquela noite, em Candúrnia, *todos dormiram*.'}],
+    epi:[{t:'Bragamonte achou trinta e nove nomes. Ainda procura três.'},{t:'Ozminda dá aulas de canto. É severa.'},{t:'Ermengar não quis o trono de volta. Subiu os vinte degraus e *abriu a janela*.'},{t:'O portão ficou aberto. Decidiram isso por voto.',acc:C.yellow},{t:'E penduraram você na janela mais alta, de onde se vê o trigal inteiro.',acc:C.yellow},{t:'Obrigado por jogar.'}]},
+  selo:{title:'FINAL: A VIGÍLIA',col:C.cyan,mus:'soft',
+    slides:[{art:'selo',title:'A VIGÍLIA',tcol:C.cyan,text:'Você se senta. A Teima entra sem violência, como quem conhece a casa. Dói menos do que parecia. *É assim que ela convence.*'},
+      {art:'alvorada',p:{k:'selo'},text:'A cidade acorda. Há festa, e depois há enterros, porque trezentos anos cobram o que é deles. *Ninguém pergunta por que acordou.*'},
+      {art:'vidro',text:'Um dia Trigúrcia sobe até a sala do trono com um pão e uma pergunta. Você quer responder. Só consegue dizer *já volto*.'}],
+    epi:[{t:'O segundo ano é o pior. Depois se perde a conta.'},{t:'Trigúrcia continua subindo, toda semana. Deixa o pão e conta as notícias.'},{t:'Ermengar teve quem o ajudasse e nunca pediu. *Você ainda pode pedir.*',acc:C.yellow},{t:'Obrigado por jogar.'}]},
+  vazio:{title:'FINAL: A COROA',col:C.red,mus:'dark',
+    slides:[{art:'coroa',title:'A COROA',tcol:C.red,text:'A coroa se ajusta. A Teima para de repetir a nota e passa a repetir *o que você manda*.'},
+      {art:'escuro',text:'As ruas estão limpas. Ninguém discute, ninguém se atrasa, ninguém canta. Trigúrcia varre. *Você ainda acha que foi melhor assim.*'},
+      {art:'novoRei',text:'Muito tempo depois, outra faísca desce a escada. Você reconhece o jeito dela de andar. *E manda fechar o portão.*'}],
+    epi:[{t:'Candúrnia nunca foi tão bem governada.',acc:C.red},{t:'No quarto de cima, a porta foi pregada por dentro.'},{t:'Às vezes você acorda com uma melodia na boca. Falta sempre a mesma nota.',acc:C.yellow},{t:'Obrigado por jogar.'}]}
 };
-const LUZIA={art:'alvorada',p:{k:'luz'},title:'LUZIA',tcol:C.yellow,text:'Você lembrou de tudo, e a cidade contou o resto. *Luzia* acendeu uma lanterna por noite até ficar bem velhinha. A última caiu no trigo e abriu os olhos. *Você é o recado dela, chegando.*'};
+const AVELIM={art:'alvorada',p:{k:'luz'},title:'AVELIM',tcol:C.yellow,text:'Avelim nunca ouviu a Teima: dormia com as mãos nos ouvidos. Acendeu uma lanterna por noite, até os oitenta e um anos. A última rolou da janela para o trigo. *O que saiu dela foi você.*'};
 function startEnding(e){
   G.ending=e;saveEnd(e);wipeSave();const E_=ENDINGS[e];menu([]);
-  playCut(e==='luz'&&memN()===9?[E_.slides[0],E_.slides[1],LUZIA,E_.slides[2]]:E_.slides,()=>{G.scene='end';E={st:'epi',t:0};Music.play(E_.mus);say(E_.epi,()=>{E.st='stats';E.t=0;menu([{x:W/2-190,y:560,w:380,h:46,label:'JOGAR DE NOVO',col:C.cyan,fs:18,cb:toTitle}])},'center')},E_.mus);
+  playCut(e==='luz'&&memN()===9?[E_.slides[0],E_.slides[1],AVELIM,E_.slides[2]]:E_.slides,()=>{G.scene='end';E={st:'epi',t:0};Music.play(E_.mus);say(E_.epi,()=>{E.st='stats';E.t=0;menu([{x:W/2-190,y:560,w:380,h:46,label:'JOGAR DE NOVO',col:C.cyan,fs:18,cb:toTitle}])},'center')},E_.mus);
 }
 const CREDITS=[
   ['LETRAS','Londrina Solid (Marcelo Magalhães) e Alegreya (Juan Pablo del Peral) — licença OFL, repositório google/fonts'],
@@ -287,6 +287,6 @@ function drawStats(){
   TG(e.title,W/2,100,28,e.col,'center');
   const mm=Math.floor(G.time/60),ss=Math.floor(G.time%60),lib=G.outcomes.filter(x=>x==='mercy').length,dev=G.outcomes.filter(x=>x==='devour').length;
   [['Luz reunida',G.score+(G.newRec?'  (recorde)':'')],['Notas',G.ranks.map(r=>r||'-').join('  ')],['Tempo de batalha',`${mm}m ${String(ss).padStart(2,'0')}s`],['Quedas',G.deaths],['Guardiões',lib+' libertados  ·  '+dev+' devorados'],['Alma',SOULS[G.soul.type].n.replace('ALMA DE ','')+'  ·  '+DIFFS[G.soul.diff].n.replace('SONHO DE ','')]].forEach((r,i)=>{T(r[0],W/2-190,186+i*38,18,'#cccfc1','left');T(String(r[1]),W/2+190,186+i*38,18,C.yellow,'right',1,700)});
-  const ends=loadEnds();T('Finais descobertos: '+['luz','selo','vazio'].map(x=>ends.includes(x)?{luz:'LUZ',selo:'SELO',vazio:'VAZIO'}[x]:'???').join('  ·  '),W/2,448,15,'rgba(223,219,199,.8)','center');
+  const ends=loadEnds();T('Finais descobertos: '+['luz','selo','vazio'].map(x=>ends.includes(x)?{luz:'A CANÇÃO',selo:'A VIGÍLIA',vazio:'A COROA'}[x]:'???').join('  ·  '),W/2,448,15,'rgba(223,219,199,.8)','center');
   ctx.globalAlpha=1;drawMenu();drawFx();drawPlayer();
 }

@@ -1,15 +1,15 @@
 'use strict';
-/* GLITCH — mapa: Lúmen inteira em 3D, no escuro. Você anda, a luz abre o caminho e as coisas lembram */
+/* GLITCH — mapa: Candúrnia inteira em 3D, no escuro. Você anda, a luz abre o caminho e as coisas lembram */
 const MEMS=[
-  {z:0,x:-520,y:520,n:'O NINHO',k:'ninho',t:'Um ninho com três penas. Todo inverno alguém trançava um novo, *com dedos de ferro*, caso Bento voltasse.'},
-  {z:0,x:560,y:330,n:'O POÇO',k:'poco',t:'Você chama, e o poço responde. O barulho ouviu isso na primeira noite e achou que tinha feito *um amigo*.'},
-  {z:0,x:470,y:800,n:'A SANFONA',k:'sanfona',t:'A sanfona do irmão de Ordálio. Sabia de cor a canção de ninar da cidade. *A última tecla* está gasta de tanto alguém tentar.'},
-  {z:1,x:-560,y:1330,n:'ZEFA',k:'zefa',t:'A calçada da padaria afundou em meia-lua: trezentos anos de vassoura. No forno, *o pão ainda está cru*.'},
-  {z:1,x:590,y:1560,n:'O SINO DE TIÃO',k:'sino',t:'Toda noite o sino tocava a canção, para as crianças dormirem. Na noite da trinca, parou *uma nota antes do fim*.'},
-  {z:1,x:-480,y:1890,n:'DORA E AS GALINHAS',k:'dora',t:'Dora parou de contar no sete. A oitava galinha está bem atrás dela, há trezentos anos, *esperando a vez*.'},
-  {z:2,x:540,y:2380,n:'A MESA POSTA',k:'mesa',t:'Uma mesa para dois: um prato grande e um pequeno. No pequeno, alguém desenhou um sol *com a colher*.'},
-  {z:2,x:-560,y:2600,n:'O QUARTO DE LUZIA',k:'cama',t:'Uma cama de criança e um gancho na cabeceira, para a lanterna. *Luzia*, a filha do rei, tinha medo do escuro.'},
-  {z:2,x:480,y:2850,n:'O GIZ NA PAREDE',k:'giz',t:'*"Papai disse já volto. Vou acender uma lanterna por noite, para ele achar o caminho."* Os riscos não acabam. A letra envelhece.'}];
+  {z:0,x:-520,y:520,n:'O NINHO',k:'ninho',t:'Um ninho desfeito, com a palha trançada por mãos grandes demais. Bragamonte o refazia todo ano. *Nenhum pássaro voltou.*'},
+  {z:0,x:560,y:330,n:'O POÇO',k:'poco',t:'As cordas cavaram sulcos na borda. Quem ficou do lado de fora *viveu em volta deste poço por algum tempo*.'},
+  {z:0,x:470,y:800,n:'A SANFONA',k:'sanfona',t:'A sanfona de Tolmério. A última tecla está gasta: ele tentou achar *a nota que faltava* até o fim.'},
+  {z:1,x:-560,y:1330,n:'TRIGÚRCIA',k:'zefa',t:'A vassoura gastou a pedra da calçada. Nas costas da mão dela, um recado a carvão: *tirar o pão às seis*.'},
+  {z:1,x:590,y:1560,n:'O SINO DE BADALÉM',k:'sino',t:'Badalém amarrou o badalo com o próprio cinto. Achou que, *sem sino, ninguém mais ouviria*. Já era tarde.'},
+  {z:1,x:-480,y:1890,n:'QUIRIANA',k:'dora',t:'Sete galinhas à frente dela e uma atrás. Quiriana sente que falta alguma coisa na conta *e não consegue se virar*.'},
+  {z:2,x:540,y:2380,n:'A MESA POSTA',k:'mesa',t:'A mesa do rei, posta para dois. O prato pequeno foi usado e lavado muitas vezes. *O grande tem pó.*'},
+  {z:2,x:-560,y:2600,n:'O QUARTO DO JARDIM',k:'cama',t:'Avelim mudou a cama para cá quando cresceu. Daqui se vê o portão. *Ela dormia virada para ele.*'},
+  {z:2,x:480,y:2850,n:'OS RISCOS',k:'giz',t:'Um risco de giz para cada noite. No começo há desenhos ao lado. Depois, só datas. No fim: *não estou mais zangada, pai*.'}];
 const memN=z=>(G.mem||[]).filter(i=>z===undefined||MEMS[i].z===z).length;
 const PORTA=[{x:0,y:955,n:'O PORTÃO',s:'b0'},{x:0,y:2050,n:'A RUA DAS LANTERNAS',s:'t0'},{x:0,y:3010,n:'A ESCADA DO REI',s:'d'}],MW=860;
 const MUN=(()=>{const o=[],r=mb(77),pt=(x,z,ry,ps,hw=0,hd=0,s=1)=>o.push({x,z,hw,hd,p:poe(ps,x,0,z,s,ry)});
@@ -28,7 +28,7 @@ const MUN=(()=>{const o=[],r=mb(77),pt=(x,z,ry,ps,hw=0,hd=0,s=1)=>o.push({x,z,hw
   for(let i=0;i<5;i++)for(const s of[-1,1])pt(s*118,1150+i*190,0,[bloco(8,92,8,0,-46,0,'#5a4a3a'),bloco(20,26,20,0,-104,0,'#8a6a3a',{e:.45}),torno(4,18,3,14,0,-117,0,'#6b4a2e')],6,6);
   pt(-560,1430,0,casa2(170,130,90,'#7a5a3e','#94512c',true),92,54);
   pt(590,1650,0,[bloco(84,300,84,0,-150,0,'#6b5a4a'),bloco(100,16,100,0,-308,0,'#8a7458'),...[[-40,-40],[40,-40],[-40,40],[40,40]].map(([a,b])=>bloco(12,70,12,a,-350,b,'#8a7458')),torno(8,26,14,34,0,-326,0,'#c9993f'),torno(4,74,3,76,0,-385,0,'#8a3a26')],50,50);
-  // o salão de Alva fecha a rua
+  // o salão de Ozminda fecha a rua
   for(const s of[-1,1]){pt(s*300,2170,0,[bloco(360,250,90,0,-125,0,'#3f5e56'),...[0,1,2,3].flatMap(a=>[0,1,2].map(b=>chapa([[-140+a*76,-60-b*62,-45.8],[-84+a*76,-60-b*62,-45.8],[-84+a*76,-110-b*62,-45.8],[-140+a*76,-110-b*62,-45.8]],VIDRO[(a+b*2)%6],{e:.72}))),telhado(380,120,110,0,-250,0,'#2f4c48')],186,52);pt(s*690,2170,0,[bloco(400,130,70,0,-65,0,'#3a544d')],206,44)}
   pt(0,2170,0,[bloco(230,60,60,0,-300,0,'#4a6b62'),telhado(250,150,80,0,-330,0,'#2f4c48')]);
   // zona 2: o jardim do palácio
@@ -46,7 +46,7 @@ let MP={};
 function startMapa(z){G.scene='mapa';menu([]);clearIn();clearAll(false);threads.length=0;Music.play(z===2?'soft':'calm');G.mem=G.mem||[];
   MP={z,x:0,y:[70,1090,2250][z],vx:0,vy:0,t:0,txt:null,tt:0,ler:-1,ent:0,over:false,vis:MP.vis||{},mos:0,cam:0,k:null,fl:[]};
   const r=mb(z*9+5);for(let i=0;i<14;i++)MP.fl.push({x:(r()-.5)*1400,y:[80,1100,2260][z]+r()*[820,900,720][z],on:1});
-  mpSay(z?z===1?'O portão ficou aberto. *Lúmen inteira* está parada do lado de dentro.':'Atrás do salão de vidro fica o jardim do rei. Aqui o barulho *respira mais perto*.':'*Leve a sua luz perto das coisas* e elas lembram. O portão fica ao norte.')}
+  mpSay(z?z===1?'Candúrnia, do lado de dentro. Há gente em toda parte e *nenhum som de conversa*.':'O jardim do rei. Alguém podou estas árvores *por muitos anos*, sozinha.':'O portão fica ao norte. *Aproxime a luz* do que encontrar pelo caminho.')}
 function mpSay(s){MP.txt=parseAcc(s);MP.ln=null;MP.tt=0}
 const mpCam=()=>olho({x:MP.x*.92+PLX.x*60,y:-640,z:MP.y-560,rx:.8,h:.5,f:640,far:1750,near:40,fc:['#1d1512','#171516','#19141f'][MP.y<1010?0:MP.y<2170?1:2]});
 function chaoDe(sx,sy,k){const X=(sx-W/2)/k.f,Y=(sy-H*k.h)/k.f,c=Math.cos(k.rx),s=Math.sin(k.rx),b=Y*c+s,t=-k.y/Math.max(.12,b);return[k.x+X*t,k.z+(c-Y*s)*t]}
@@ -58,7 +58,7 @@ function mapaUpdate(dt){MP.t+=dt;MP.tt+=dt;updateFx(dt);P.x=In.mx;P.y=In.my;P.t+
   MP.x=x;MP.y=y;{const a=Math.floor((x+MW)/144),b=Math.floor(y/144);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)MP.vis[(a+i)+','+(b+j)]=1}
   for(const f of MP.fl)if(f.on&&dist(f.x,f.y,x,y)<58){f.on=0;const s=tela([f.x,-40,f.y],k);A.mote(MP.mos++);burst(s.x,s.y,C.yellow,8,160,.5,3);G.gift=Math.min(24,(G.gift||0)+2);floatText(s.x,s.y-16,'+luz',C.yellow,15,.7)}
   let ler=-1;MEMS.forEach((m,i)=>{if(dist(m.x,m.y,x,y)<92)ler=i});
-  if(ler>=0&&ler!==MP.ler){mpSay(MEMS[ler].t);if(!G.mem.includes(ler)){G.mem.push(ler);checkpoint('m'+MP.z);const s=tela([MEMS[ler].x,-50,MEMS[ler].y],k),n=memN(MEMS[ler].z);A.perfect();notaCasa(n+1,.12);G.flash=.18;G.flashCol=C.yellow;ringFx(s.x,s.y,C.yellow,14,240,.8);burst(s.x,s.y,C.yellow,26,280,.9,3);floatText(W/2,150,G.mem.length===9?'LÚMEN LEMBROU DE TUDO':'MEMÓRIA '+G.mem.length+' DE 9',C.yellow,30,1.8)}}
+  if(ler>=0&&ler!==MP.ler){mpSay(MEMS[ler].t);if(!G.mem.includes(ler)){G.mem.push(ler);checkpoint('m'+MP.z);const s=tela([MEMS[ler].x,-50,MEMS[ler].y],k),n=memN(MEMS[ler].z);A.perfect();notaCasa(n+1,.12);G.flash=.18;G.flashCol=C.yellow;ringFx(s.x,s.y,C.yellow,14,240,.8);burst(s.x,s.y,C.yellow,26,280,.9,3);floatText(W/2,150,G.mem.length===9?'TODAS AS MEMÓRIAS':'MEMÓRIA '+G.mem.length+' DE 9',C.yellow,30,1.8)}}
   if(ler>=0)MP.ler=ler;else if(MP.ler>=0&&MP.tt>5)MP.ler=-1;
   const p=PORTA[MP.z],on=dist(p.x,p.y,x,y)<95;MP.ent=on?MP.ent+dt/1.1:Math.max(0,MP.ent-dt*2);if(on&&(MP.ent>=1||In.click||In.key))mpIr()}
 const SETA={x:0,y:0};{const m={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',1],ArrowDown:['y',-1]};addEventListener('keydown',e=>{const q=m[e.key];if(q){SETA[q[0]]=q[1];if(G.scene==='mapa')e.preventDefault()}});addEventListener('keyup',e=>{const q=m[e.key];if(q&&SETA[q[0]]===q[1])SETA[q[0]]=0});addEventListener('blur',()=>{SETA.x=SETA.y=0})}
@@ -99,7 +99,7 @@ function mpFig(k,x,y,s,t,on){const g=on?Math.sin(t*1.2)*.4:Math.sin(t*2.6),f='#2
   else if(k==='mesa'||k==='cama'){lampS(k==='cama'?-46:0,-86+Math.sin(t*1.4)*3,.62,on?C.orange:null)}
   ctx.restore()}
 
-/* ---------- a canção: toque as casas de Lúmen e termine o que o barulho começou ---------- */
+/* ---------- a canção: toque as casas de Candúrnia e termine o que Ermengar começou ---------- */
 let CT={};
 function startCanto(cb){G.scene='canto';menu([]);clearIn();Music.play(null);CT={t:0,n:0,cb,fim:0,ac:[0,0,0,0,0,0,0,0],hv:-1,lt:0}}
 const ctPos=i=>({x:130+i*100,y:330+Math.sin(i*1.3)*34});
@@ -109,5 +109,5 @@ function cantoUpdate(dt){CT.t+=dt;updatePlayer(dt,false);updateFx(dt);if(CT.over
     if(CT.n===8){CT.fim=.01;G.flash=.6;G.flashCol=C.yellow;G.shake=10;A.win();[0,4,7,12].forEach((n,i)=>A.ctx&&A.tone(196*Math.pow(2,(n+2)/12),2.6,'triangle',.09,A.ctx.currentTime+.4+i*.1));ringFx(W/2,320,C.yellow,40,700,1.6)}}}
 function drawCanto(){ctx.fillStyle='#151213';ctx.fillRect(0,0,W,H);const l=CT.n/8;wheel('wcan',W/2,300,BG.a*2,x=>rays(x,0,0,160,800,90,'#6e3a20',.6,51),.35+.6*l);dGlow(W/2,300,520,C.orange,.1+.4*l);LUM.ac=CT.ac.map((v,i)=>v);ctx.save();ctx.globalAlpha=.75;ctx.globalAlpha=1;cidade3D({k:'c',y:-560,z:-1250,rx:.32,h:.62});ctx.restore();dGlow(W/2,520,460,C.yellow,.25*l);
   for(let i=0;i<8;i++){const q=ctPos(i),on=CT.ac[i],nx=i===CT.n&&!CT.fim,s=nx?1.2+.12*Math.sin(G.t*5):1;if(nx)dGlow(q.x,q.y,100,i===7?C.cyan:C.yellow,.6+.2*Math.sin(G.t*5));lampS(q.x,q.y+Math.sin(G.t*1.5+i)*5,s,on?C.yellow:nx?C.orange:null);if(i<7&&CT.ac[i+1]){const p=ctPos(i+1);ctx.strokeStyle=hexA(C.yellow,.5);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke()}}
-  titleIn(CT.fim?'A NOTA QUE FALTAVA':'RESPONDA CANTANDO',W/2,84,40,C.yellow,CT.fim||CT.t-.3);const s=CT.fim?'O barulho para. Depois, bem baixinho, *ele canta junto*.':CT.n===7?'Aqui a canção sempre parou. *Siga em frente.*':'É a canção de ninar de Lúmen. Leve a sua luz *de lanterna em lanterna*.';drawRuns(wrapChars(parseAcc(s),760,21),W/2,150,28,21,999,BONE,C.yellow,'center');
+  titleIn(CT.fim?'A NOTA QUE FALTAVA':'A CANÇÃO DE AVELIM',W/2,84,40,C.yellow,CT.fim||CT.t-.3);const s=CT.fim?'A Teima se cala. *Era só isso que faltava.*':CT.n===7?'Foi aqui que Ermengar parou. *Continue.*':'A canção de Avelim, do começo. Leve a sua luz *de lanterna em lanterna*.';drawRuns(wrapChars(parseAcc(s),760,21),W/2,150,28,21,999,BONE,C.yellow,'center');
   drawFx();drawPlayer();bloom(.28)}

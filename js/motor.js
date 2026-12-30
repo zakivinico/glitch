@@ -48,7 +48,7 @@ function floatText(x,y,s,col,z=15,life=.8){floats.push({x:clamp(x,40,W-40),y,s,c
 
 /* ---------- combo, centelhas, escudo perfeito ---------- */
 const motes=[],ACC={v:0,t:0,x:0,y:0,c:false};
-const TIERS=[null,{n:'BRASA',c:C.cyan},{n:'LUME',c:C.green},{n:'CHAMA',c:C.yellow},{n:'CLARÃO',c:C.orange},{n:'AURORA',c:C.pink}],TSTEP=14;
+const TIERS=[null,{n:'BRASA',c:C.cyan},{n:'LAMPARINA',c:C.green},{n:'LABAREDA',c:C.yellow},{n:'FOGARÉU',c:C.orange},{n:'SOL A PINO',c:C.pink}],TSTEP=14;
 const tier=()=>Math.min(5,1+Math.floor(G.combo/TSTEP));
 const comboDmg=()=>1+.05*(tier()-1);
 function addScore(n){G.score+=Math.round(n*tier())}

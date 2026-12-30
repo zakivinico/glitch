@@ -11,7 +11,7 @@ function arch(cx,top,w,col,a,lw=3){ctx.save();ctx.globalAlpha=Math.min(1,a*2);ne
 const PLATE={};
 function plate(k,fn){let c=PLATE[k];if(!c){c=PLATE[k]=document.createElement('canvas');c.width=W*1.5;c.height=H*1.5;const x=c.getContext('2d');x.scale(1.5,1.5);fn(x)}ctx.drawImage(c,0,0,W,H)}
 const poly=(x,p,f)=>{x.fillStyle=f;x.beginPath();p.forEach(q=>x.lineTo(q[0],q[1]));x.fill()};
-/* casario de Lúmen: telhados e janelas recortados */
+/* casario de Candúrnia: telhados e janelas recortados */
 const WIN={};
 function town(x,base,seed,ink,edge,win,lit,sc=1){const r=mb(seed),wn=WIN[seed]=[];let q=-20;while(q<W+20){const w=(44+r()*54)*sc,h=(60+r()*120)*sc,top=base-h,k=r();
   poly(x,[[q,H],[q,top],[q+w,top],[q+w,H]],ink);poly(x,k<.6?[[q-5,top],[q+w*.5,top-(24+r()*34)*sc],[q+w+5,top]]:[[q-3,top],[q-3,top-9],[q+w+3,top-9],[q+w+3,top]],ink);

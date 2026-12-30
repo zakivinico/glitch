@@ -1,5 +1,5 @@
 'use strict';
-/* GLITCH — treino: seu Nonato, o espantalho, ensina a lutar lutando. Aqui ninguém perde. */
+/* GLITCH — treino: Palhabrás, o espantalho, ensina a lutar lutando. Aqui ninguém perde. */
 const PALHA='#d9a84a',CHITA=['#a63c26','#3f7a70'];
 const TT={on:false,txt:null,t:0,k:0,n:1,alvo:null,passo:0};
 function nonHead(t,s=1){ctx.save();ctx.scale(s,s);
@@ -23,16 +23,16 @@ function drawNon(b){const t=b.t,x=b.x,y=b.y,w=Math.sin(t*1.8)*.06;ctx.save();ctx
 function* n_palha(b){b.arm=1;for(let i=0;i<14;i++){sp(rnd(60,W-60),-16,Math.PI/2,rnd(120,160),{r:9,col:pick([PALHA,C.orange])});yield .26}yield .9}
 function* n_leque(b){for(let k=0;k<3;k++){b.arm=1;A.warn&&A.warn();yield .5;const a=aim(b.x,b.y+60);for(let i=-3;i<=3;i++)sp(b.x,b.y+60,a+i*.2,185,{r:8,col:C.orange});yield .8}yield .5}
 function* n_roda(b){for(let k=0;k<2;k++){b.arm=1;ring(b.x,b.y+54,16,140,k*.2,{r:8,col:PALHA});yield 1.1}yield .5}
-function mkNon(){return{id:3,name:'SEU NONATO',sub:'O ESPANTALHO',col:PALHA,theme:3,music:'calm',max:330,hp:330,hpShow:0,x:480,y:190,t:0,phase:0,flash:0,arm:0,enter:0,piso:1,phaseAt:[],
+function mkNon(){return{id:3,name:'PALHABRÁS',sub:'O ESPANTALHO DO TRIGAL',col:PALHA,theme:3,music:'calm',max:330,hp:330,hpShow:0,x:480,y:190,t:0,phase:0,flash:0,arm:0,enter:0,piso:1,phaseAt:[],
   update(dt){this.x=480+Math.sin(this.t*.6)*(TT.passo>5?90:34);this.y=190+Math.sin(this.t*1.4)*5;this.arm=Math.max(0,this.arm-dt*1.5);if(this.hp<this.piso)this.hp=this.piso},
   weak(){return{x:this.x,y:this.y+54,r:38}},hitTest(x,y){if(dist(x,y,this.x,this.y+54)<38)return 2;return Math.abs(x-this.x)<74&&y>this.y-90&&y<this.y+130?1:0},
   onHit(z,d){if(z===2)TT.crit++;if(d>=10)TT.lan++},draw(){drawNon(this)},
-  attacks:[[n_palha,n_leque,n_roda]],quips:['','' ],idle:['Xô! Ô, desculpe. É força do hábito.','Isso! Eu sou de palha, não dói.','Olha o corvo! Não, não era.'],retry:[''],intro:[],defeat:[]}}
+  attacks:[[n_palha,n_leque,n_roda]],quips:['','' ],idle:['Mais perto do coração. Não tenho outro.','Não peça desculpa. Atire.','Já vi soldado durar menos.'],retry:[''],intro:[],defeat:[]}}
 MK[3]=mkNon;
 function startTreino(){G.bi=3;G.scene='fight';resetFight();menu([]);boss.climax=true;boss.tough=99;TT.on=true;TT.txt=null;TT.alvo=null;TT.passo=0;F.state='dlg';Music.play('calm');const n=t=>({w:boss.name,c:PALHA,p:1.2,t});
-  say([NAR('Fora dos muros de Lúmen há um trigal. No meio dele, *seu Nonato*, o espantalho, agita os braços há trezentos anos.'),n('Xô! Xô! Ô... desculpe. É força do hábito.'),n('Você é de fogo e eu sou de palha. Então vamos combinar: eu te ensino a lutar, *e você me erra um pouquinho*.')],()=>{F.state='enter';F.t=0})}
+  say([NAR('A lanterna se quebrou no meio do trigal. Perto dali, *Palhabrás*, o espantalho, agita os braços sem parar.'),n('Não chegue perto. Você é fogo, eu sou palha, e não consigo sair daqui.'),n('Se vai entrar na cidade, precisa saber lutar. Lá dentro ninguém vai ter paciência. *Eu tenho. É só o que eu tenho.*')],()=>{F.state='enter';F.t=0})}
 function passo(s,n=1){TT.txt=parseAcc(s);TT.ln=null;TT.t=0;TT.k=0;TT.n=n;TT.crit=0;TT.lan=0;TT.passo++;A.pick()}
-function feito(){A.ready();ringFx(P.x,P.y,C.yellow,10,150,.5);spawnMotes(boss.x,boss.y+60,6);floatText(P.x,P.y-40,pick(['ISSO!','BONITO!','ACENDEU!']),C.yellow,24,1)}
+function feito(){A.ready();ringFx(P.x,P.y,C.yellow,10,150,.5);spawnMotes(boss.x,boss.y+60,6);floatText(P.x,P.y-40,pick(['ISSO','CERTO','MELHOR']),C.yellow,24,1)}
 /* cada lição termina quando o gesto é feito; se demorar demais, segue assim mesmo */
 function* espera(f,lim=26){let t=0;while(t<lim&&!f()){t+=.05;yield .05}return t<lim}
 function* aula(b){const m=TOUCH;
@@ -48,11 +48,11 @@ function* aula(b){const m=TOUCH;
   yield* espera(()=>(TT.k=Math.min(2,TT.lan))>=2);feito();yield 1;
   passo(m?'Cada acerto junta luz no anel em volta de você. *Está cheio: toque em CLARÃO.*':'Cada acerto junta luz no anel em volta de você. *Está cheio: aperte E.*');P.bl=100;
   yield* espera(()=>{if(!(P.beam>0))P.bl=100;return P.beam>0});TT.k=1;yield 1.6;feito();P.bl=0;
-  b.hp=Math.max(b.hp,b.max*.62);b.piso=0;passo('Agora valendo. *Faça o espantalho descansar.*',0);yield 1.4;threads.push({gen:director(b,.2),wait:0})}
+  b.hp=Math.max(b.hp,b.max*.62);b.piso=0;passo('Agora sem lição. *Lute até eu parar.*',0);yield 1.4;threads.push({gen:director(b,.2),wait:0})}
 function treinoFim(pula){TT.on=false;TT.alvo=null;boss.climax=true;clearAll(!pula);threads.length=0;bubbles.length=0;P.beam=0;Object.assign(G,{score:0,scoreBase:0,combo:0,comboT:0,hits:0,grazes:0,time:0,perf:0,gift:0});
   if(pula){D.on=false;menu([]);goStage('m0');return}
   boss.hp=0;F.state='treinado';F.t=0;G.slowmo=.6;G.flash=.5;G.flashCol=C.yellow;A.win();Music.sting('victory');chips(boss.x,boss.y+60,40,[PALHA,C.yellow,BONE],420);const n=t=>({w:boss.name,c:PALHA,p:1.2,t});
-  say([n('Olha. Meus braços *pararam*.'),n('Então é isso que você faz, miúda. Você não vence a gente. Você deixa a gente *terminar o gesto*.'),n('Lúmen fica atrás do muro. Leve a sua luz perto das coisas: elas ainda lembram. E escute a cidade. Falta uma nota nela.'),NAR('O espantalho se senta no trigo, pela primeira vez. *Um corvo pousa no ombro dele.*')],()=>goStage('m0'))}
+  say([n('Meus braços pararam. *Faz ideia de como doíam?*'),n('Lá dentro é igual. Eles não querem lutar com você. Não conseguem parar sozinhos.'),n('O do portão se chama Bragamonte. Ele vai dizer que cumpria ordens. É verdade, e não resolve nada.'),NAR('Palhabrás se senta no trigo. Um corvo pousa no ombro dele, *e ele deixa*.')],()=>goStage('m0'))}
 function drawTreino(){if(!TT.on||!TT.txt||F.state!=='play')return;TT.t+=1/60;if(!TT.ln)TT.ln=wrapChars(TT.txt,640,21);const a=seg(TT.t,0,.4),y=372;
   ctx.save();ctx.globalAlpha=.62*a;ctx.fillStyle='#0f0c0b';ctx.fillRect(130,y-30,700,TT.ln.length*30+(TT.n>1?46:24));ctx.restore();drawRuns(TT.ln,W/2,y,30,21,TT.t*50,BONE,C.yellow,'center');
   if(TT.n>1)for(let i=0;i<TT.n;i++){const x=W/2+(i-(TT.n-1)/2)*(TT.n>8?18:30),yy=y+TT.ln.length*30+2,on=i<TT.k;if(on)flame(x,yy+4,5,C.yellow,G.t+i);else{ctx.fillStyle='rgba(241,230,205,.35)';ctx.beginPath();ctx.arc(x,yy,3,0,TAU);ctx.fill()}}

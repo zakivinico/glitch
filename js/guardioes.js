@@ -1,5 +1,5 @@
 'use strict';
-/* GLITCH — perigos, chefes e ataques (reino de Lúmen) */
+/* GLITCH — perigos, chefes e ataques (reino de Candúrnia) */
 function updateHaz(dt,canHit){
   let hit=false;
   for(let i=haz.length-1;i>=0;i--){const h=haz[i];h.upd(h,dt);if(h.dead){haz.splice(i,1);continue}
@@ -9,7 +9,7 @@ function updateHaz(dt,canHit){
 function drawHaz(){for(const h of haz)h.draw(h)}
 function maskPath(){ctx.beginPath();ctx.moveTo(0,-14);ctx.bezierCurveTo(12,-14,14,-2,10,6);ctx.bezierCurveTo(8,12,3,15,0,16);ctx.bezierCurveTo(-3,15,-8,12,-10,6);ctx.bezierCurveTo(-14,-2,-12,-14,0,-14);ctx.closePath()}
 
-/* --- ORDÁLIO: palma de ferro --- */
+/* --- BRAGAMONTE: palma de ferro --- */
 function slamHaz(x){
   haz.push({k:'slam',x,w:130,t:0,warn:.95,on:.24,fired:false,
     upd(h,dt){h.t+=dt;if(!h.fired&&h.t>=h.warn){h.fired=true;A.boom();G.shake=18;G.flash=.35;G.flashCol=C.orange;
@@ -25,7 +25,7 @@ function slamHaz(x){
         drawHand(h.x,H-150,1.15,'#f1e6cd',f)}
       ctx.restore()}})}
 
-/* --- ALVA: vitrais quebrados --- */
+/* --- OZMINDA: vitrais quebrados --- */
 function tileHaz(x,y,col){
   haz.push({k:'tile',x,y,w:48,t:0,warn:.85,on:.7,col,
     upd(h,dt){h.t+=dt;if(h.t>h.warn+h.on)h.dead=true},
@@ -39,7 +39,7 @@ function tileHaz(x,y,col){
         ctx.strokeStyle='#f1e6cd';ctx.lineWidth=2;ctx.strokeRect(h.x,h.y,h.w,h.w)}
       ctx.restore()}})}
 
-/* --- REI VAZIO: garras, máscaras, lanças --- */
+/* --- ERMENGAR: garras, máscaras, lanças --- */
 function cursorHaz(x,y){
   haz.push({k:'cur',x,y,t:0,st:0,
     upd(h,dt){h.t+=dt;
@@ -88,7 +88,7 @@ function delHaz(i,fireAt,gapDecor){
         ctx.beginPath();for(let y=0;y<H;y+=40){ctx.moveTo(h.x-40,y);ctx.lineTo(h.x-56,y+20);ctx.lineTo(h.x-40,y+40);ctx.moveTo(h.x+40,y);ctx.lineTo(h.x+56,y+20);ctx.lineTo(h.x+40,y+40)}ctx.fillStyle=V;ctx.fill()}
       ctx.restore()}})}
 
-/* ---------- ataques: ORDÁLIO ---------- */
+/* ---------- ataques: BRAGAMONTE ---------- */
 function* a1_rain(b){const n=Math.floor((6+b.phase)/.2);
   for(let i=0;i<n;i++){
     const sw=(q)=>{q.vx=Math.sin(q.age*3+q.sd)*45};
@@ -120,7 +120,7 @@ function* a1_spiral(b){
     sp(x,y,a,175,{col:C.orange});sp(x,y,a+TAU/3,175,{col:C.pink});sp(x,y,a+2*TAU/3,175,{col:C.violet});yield .06}
   b.mouth=0;yield 1}
 
-/* ---------- ataques: ALVA ---------- */
+/* ---------- ataques: OZMINDA ---------- */
 const RGB=[C.red,C.green,C.blue];
 function* a2_spiral(b){
   let a=rnd(0,TAU),dir=1;
@@ -159,7 +159,7 @@ function* a2_tears(b){
     yield .42}
   yield .8}
 
-/* ---------- ataques: REI VAZIO ---------- */
+/* ---------- ataques: ERMENGAR ---------- */
 function* a3_cursors(b){
   const n=3+b.phase;
   for(let i=0;i<n;i++){cursorHaz(b.x+rnd(-260,260),rnd(190,260));A.warn();yield .75}
@@ -212,28 +212,28 @@ function* a3_singular(b){
   yield 5.6}
 
 const NAR_=0;
-function mkOrd(){return{id:0,name:'ORDÁLIO',sub:'O GUARDIÃO CARCOMIDO',col:C.orange,theme:0,music:'b1',max:800,hp:800,hpShow:0,x:480,y:186,t:0,phase:0,flash:0,mouth:0,enter:0,swing:0,phaseAt:[.66,.33],
+function mkOrd(){return{id:0,name:'BRAGAMONTE',sub:'O PORTEIRO DE CANDÚRNIA',col:C.orange,theme:0,music:'b1',max:800,hp:800,hpShow:0,x:480,y:186,t:0,phase:0,flash:0,mouth:0,enter:0,swing:0,phaseAt:[.66,.33],
   update(dt){this.x=480+Math.sin(this.t*.7)*70;this.y=186+Math.sin(this.t*1.3)*9;this.swing=Math.max(0,this.swing-dt*1.6);
     if(Math.random()<dt*(3+this.phase*3))fx.push({k:0,x:this.x+rnd(-170,170),y:this.y+rnd(-20,120),vx:0,vy:rnd(40,90),life:.9,max:.9,col:C.orange,r:3})},
   weak(){return{x:this.x,y:this.y+62,r:42}},
   hitTest(x,y){if(dist(x,y,this.x,this.y+62)<42)return 2;if(Math.abs(x-this.x)<180&&Math.abs(y-this.y)<125)return 1;return 0},
   draw(){drawOrd(this)},
   attacks:[[a1_rain,a1_ring,a1_nail],[a1_scan,a1_ring,a1_wall,a1_rain,a1_nail],[a1_slam,a1_scan,a1_spiral,a1_wall,a1_nail]],
-  quips:['Tem uma lâmpada no meu peito. Quem foi que acendeu?','Se eu cair, me digam o que havia atrás do portão.'],
-  idle:['Trezentos invernos. Contei nos dedos do ferro.','A ferrugem também é uma espécie de musgo.','Já passou alguém? Eu pisquei uma vez.','Meu irmão tocava sanfona. Disso eu lembro.'],
-  retry:['Levanta. O chão daqui já tem dono.','Você cai bonito. Agora cai mais longe.','Também tropecei, no primeiro século.','Eu espero. É só o que eu sei fazer.'],
-  intro:[NAR('Um portão sem muro. Na frente dele, uma armadura do tamanho de uma igreja respira pela ferrugem.'),
-    NAR('É *Ordálio*, o guardião do portão. O barulho o prendeu no gesto de *guardar*.'),
-    {w:'ORDÁLIO',c:C.orange,p:.5,t:'Me deram um portão e disseram: já voltamos.'},
-    {w:'ORDÁLIO',c:C.orange,p:.5,t:'Criei ferrugem. Criei passarinho no elmo. Um dia o passarinho também foi embora.'},
-    {w:'ORDÁLIO',c:C.orange,p:.5,t:'Ninguém voltou. Mas e se for hoje?'},
-    NAR('Ele arranca da terra um prego do tamanho de um mastro. Um ninho vazio cai do elmo.'),
-    {w:'ORDÁLIO',c:C.orange,p:.5,t:'Desculpe, miúda. Eu prometi.'}],
-  defeat:[{w:'ORDÁLIO',c:C.orange,p:.5,t:'Olha só. O portão estava aberto.'},
-    {w:'ORDÁLIO',c:C.orange,p:.5,t:'Se encontrar alguém voltando, diga que eu esperei até a luz acabar.'},
-    NAR('Você recebeu o *SELO DO PORTÃO*. Ainda está morno.')]}}
+  quips:['Não olhe para o meu peito. Olhe para o prego.','Eu ouvi todos eles. Pelo nome.'],
+  idle:['Pararam de bater ao amanhecer.','A ordem era fechar. Ninguém deu a ordem de abrir.','Você luta como quem ainda tem para onde ir.','Meu irmão estava do lado de fora.'],
+  retry:['Levante. Já vi gente menor levantar.','Eu avisei antes. Avisarei de novo.','O portão continua fechado.','Descanse. Eu não saio daqui.'],
+  intro:[NAR('Um portão de ferro no fim do trigal. A armadura diante dele é da altura de uma igreja e não se mexe há muito tempo.'),
+    NAR('*Bragamonte*, o porteiro. A Teima o prendeu no gesto de *fechar*.'),
+    {w:'BRAGAMONTE',c:C.orange,p:.5,t:'Candúrnia está fechada. Volte por onde veio.'},
+    {w:'BRAGAMONTE',c:C.orange,p:.5,t:'Na noite da trinca eu fechei este portão com quarenta e duas pessoas do lado de fora. Eram as ordens.'},
+    {w:'BRAGAMONTE',c:C.orange,p:.5,t:'Bateram até de manhã. Eu conhecia as vozes.'},
+    NAR('Ele arranca do chão um prego do tamanho de um mastro. Um ninho seco cai do elmo.'),
+    {w:'BRAGAMONTE',c:C.orange,p:.5,t:'Se eu abrir agora, terei de explicar por que não abri antes.'}],
+  defeat:[{w:'BRAGAMONTE',c:C.orange,p:.5,t:'Então ele abre. Era só empurrar.'},
+    {w:'BRAGAMONTE',c:C.orange,p:.5,t:'Quarenta e duas pessoas. Diga ao rei que eu contei.'},
+    NAR('Você recebeu o *SELO DO PORTÃO*.')]}}
 
-function mkAlva(){return{id:1,name:'ALVA',sub:'A MARIPOSA CEGA',col:C.cyan,theme:1,music:'b2',max:1080,hp:1080,hpShow:0,x:480,y:175,t:0,phase:0,flash:0,open:1,glow:0,enter:0,ix:480,iy:175,phaseAt:[.66,.33],
+function mkAlva(){return{id:1,name:'OZMINDA',sub:'A VIGIA DA LANTERNA',col:C.cyan,theme:1,music:'b2',max:1080,hp:1080,hpShow:0,x:480,y:175,t:0,phase:0,flash:0,open:1,glow:0,enter:0,ix:480,iy:175,phaseAt:[.66,.33],
   update(dt){this.x=480+Math.sin(this.t*.5)*40;this.y=175+Math.sin(this.t*1.1)*8;
     const tg=(this.t%5.5)<.16?.12:1;this.open=lerp(this.open,tg,1-Math.exp(-25*dt))},
   weak(){return{x:this.ix,y:this.iy,r:36}},
@@ -274,20 +274,21 @@ function mkAlva(){return{id:1,name:'ALVA',sub:'A MARIPOSA CEGA',col:C.cyan,theme
     if(Math.sin(t*7)>.6){ctx.fillStyle=pick(RGB);ctx.fillRect(ix+rnd(-30,30),iy+rnd(-30,30),rnd(4,14),3)}
     ctx.restore();neon(C.cyan,4,eye);ctx.restore()},
   attacks:[[a2_spiral,a2_fan,a2_moths],[a2_beams,a2_dead,a2_tears,a2_fan,a2_moths],[a2_rotor,a2_dead,a2_spiral,a2_tears,a2_beams,a2_moths]],
-  quips:['Não apague ainda. Eu estava quase vendo um rosto.','Está tão claro aqui dentro que perdi as mãos.'],
-  idle:['Chegue perto. Eu também cheguei.','Cada vidro destes foi uma janela de alguém.','Você ouve? É a luz raspando as asas.','Eu sabia o nome de todas as cores. Sobrou branco.'],
-  retry:['Shh. A primeira queimadura é a que ensina.','Você piscou. Que inveja.','Volte pela sombra. Ela tem corrimão.','Eu também achei que era só um vidro.'],
-  intro:[NAR('Um salão de vidro colorido, sem nenhuma vela. No teto, asas se abrem com o som de um livro velho.'),
-    NAR('É *Alva*, a guardiã da luz. O barulho a prendeu no gesto de *olhar para a lâmpada*.'),
-    {w:'ALVA',c:C.cyan,p:1.5,t:'Quando a primeira lanterna se acendeu, eu era a mais nova. Voei antes de todas.'},
-    {w:'ALVA',c:C.cyan,p:1.5,t:'Ela era linda. Foi a última coisa que eu vi, então continua sendo.'},
-    {w:'ALVA',c:C.cyan,p:1.5,t:'Agora conheço as visitas pelo calor. Você tem o calor de uma xícara.'},
-    {w:'ALVA',c:C.cyan,p:1.5,t:'Venha cá, xícara. Deixe eu ver se ainda queimo.'}],
-  defeat:[{w:'ALVA',c:C.cyan,p:1.5,t:'Escureceu. Espere... aquilo ali são estrelas?'},
-    {w:'ALVA',c:C.cyan,p:1.5,t:'Estavam atrás da lâmpada esse tempo todo.'},
-    NAR('Você recebeu o *SELO DA LUZ*. Ele tem pó de asa nas bordas.')]}}
+  quips:['Cuidado. Isso que você quebrou tinha oitocentos anos.','Eu ainda poderia fechar os olhos. É isso que me ofende.'],
+  idle:['Fale mais alto. Eu enxergo pelo som.','Fui bonita. Digo isso como quem informa a hora.','Você cheira a trigo. Há quanto tempo não chove lá fora?','Não me poupe. Ninguém me poupou.'],
+  retry:['Todos caem na primeira vez. Eu caí de mais alto.','Recomponha-se. Eu espero.','Você olhou direto para mim. É sempre esse o erro.','De novo, por favor. Faz tempo que não recebo visita.'],
+  intro:[NAR('O salão dos vitrais, às escuras. Alguma coisa muito grande vira a cabeça na sua direção.'),
+    NAR('*Ozminda*, a vigia da lanterna. A Teima a prendeu no gesto de *olhar*.'),
+    {w:'OZMINDA',c:C.cyan,p:1.5,t:'Entre. Limpe os pés, se tiver pés.'},
+    {w:'OZMINDA',c:C.cyan,p:1.5,t:'O rei me pediu para vigiar a lanterna mais antiga da cidade. Enquanto alguém olhasse para ela, não se apagaria.'},
+    {w:'OZMINDA',c:C.cyan,p:1.5,t:'Ele não mentiu. Disse que eu perderia a vista. Eu perguntei em quanto tempo.'},
+    {w:'OZMINDA',c:C.cyan,p:1.5,t:'Fiquei porque quis. Todos preferem achar que fui enganada.'},
+    {w:'OZMINDA',c:C.cyan,p:1.5,t:'Agora chegue mais perto. Quero saber se você vale o que me custou.'}],
+  defeat:[{w:'OZMINDA',c:C.cyan,p:1.5,t:'Está escuro. Que alívio.'},
+    {w:'OZMINDA',c:C.cyan,p:1.5,t:'Passei trezentos anos com medo de que isto acontecesse. Não é nada. É só escuro.'},
+    NAR('Você recebeu o *SELO DO VIDRO*.')]}}
 
-function mkRei(){return{id:2,name:'O REI VAZIO',sub:'O ÚLTIMO SELO',col:'#a984a6',theme:2,music:'b3',max:1500,hp:1500,hpShow:0,x:480,y:150,t:0,phase:0,flash:0,enter:0,bsod:false,bsodT:0,phaseAt:[.66,.33],
+function mkRei(){return{id:2,name:'ERMENGAR',sub:'O REI QUE NÃO VOLTOU',col:'#a984a6',theme:2,music:'b3',max:1500,hp:1500,hpShow:0,x:480,y:150,t:0,phase:0,flash:0,enter:0,bsod:false,bsodT:0,phaseAt:[.66,.33],
   update(dt){this.x=480+Math.sin(this.t*.5)*90;this.y=150+Math.sin(this.t*1.2)*6;this.bsodT=Math.max(0,this.bsodT-dt);
     if(this.phase>=1&&Math.random()<dt*4)fx.push({k:0,x:this.x+rnd(-200,200),y:rnd(180,340),vx:0,vy:rnd(-60,-20),life:1.2,max:1.2,col:this.phase>1?C.pink:'#a984a6',r:3})},
   weak(){return{x:this.x,y:this.y,r:42}},
@@ -296,17 +297,19 @@ function mkRei(){return{id:2,name:'O REI VAZIO',sub:'O ÚLTIMO SELO',col:'#a984a
   draw(){drawRei(this)},
   onPhase(p){if(p===2){this.bsod=true;this.bsodT=2.2}},
   attacks:[[a3_cursors,a3_windows,a3_shards],[a3_delete,a3_cursors,a3_undo,a3_windows,a3_roda],[a3_undo,a3_delete,a3_singular,a3_roda,a3_cursors,a3_shards]],
-  quips:['Ele acordou. Fale baixo. Fale baixo.','EU TINHA UM NOME E ELE COMEU PRIMEIRO'],
-  idle:['Segure a porta. Só mais um pouco.','A coroa não pesa. Quem pesa é a cabeça.','Escuta. É ele imitando a minha voz.','Faz frio onde eu ficava.'],
-  retry:['Ainda não. Durma mais um verso.','Ele gostou de você. Fuja melhor.','De novo a mesma escada. De novo você.','Eu também recomecei, até esquecer o começo.'],
-  intro:[NAR('A escada termina num trono. Nele, um manto sentado sozinho, com uma máscara onde devia haver alguém.'),
-    NAR('É *Inácio*, o rei. Há trezentos anos ele segura o barulho dentro de si. *Quase não sobrou Inácio.*'),
-    {w:'O REI VAZIO',c:'#a984a6',p:.35,t:'Quando o céu trincou, o barulho procurou uma casa. Eu abri a boca e disse: entre.'},
-    {w:'O REI VAZIO',c:'#a984a6',p:.35,t:'Pus o ferro no portão. Pus a mariposa na luz. Pedi que esperassem. Eu ia resolver até o jantar.'},
-    {w:'O REI VAZIO',c:'#a984a6',p:.35,t:'A mesa ainda está posta.'},
-    {w:'O REI VAZIO',c:'#a984a6',p:.35,t:'Não chegue perto, faísca. Sou eu que estou pedindo. O próximo a falar não serei eu.'},
-    NAR('A coroa estala. Pela fenda da máscara, alguma coisa puxa o ar.')],
-  defeat:[{w:'O REI VAZIO',c:'#a984a6',p:.35,t:'Que silêncio. Tinha esquecido que ele vinha sem dentes.'},
-    {w:'O REI VAZIO',c:'#a984a6',p:.35,t:'Alguém avise a cozinha. O rei não vem.'},
-    NAR('Você recebeu o *SELO DO VAZIO*. Encostado no ouvido, ele respira.')]}}
+  quips:['Ela está acordando. Saia daqui enquanto sou eu que falo.','PAREI AQUI PAREI AQUI PAREI AQUI'],
+  idle:['Eu ia voltar. Escreva isso em algum lugar.','Não é a coroa que me prende. É a vergonha.','Essa voz não é a minha. Ela aprendeu comigo.','Que idade ela teria hoje? Não responda.'],
+  retry:['Vá embora. Já basta o que eu fiz.','Ela gosta de quem insiste. Cuidado.','Você também não sabe a hora de parar.','Eu disse a mesma coisa ontem. Ou há cem anos.'],
+  intro:[NAR('A escada acaba na sala do trono. O rei está sentado, com o manto por cima de quase nada.'),
+    NAR('*Ermengar*. Há trezentos anos ele prende a Teima dentro do corpo. *Ela ocupou quase tudo.*'),
+    {w:'ERMENGAR',c:'#a984a6',p:.35,t:'Se você veio me agradecer, vá embora. Se veio me julgar, sente-se.'},
+    {w:'ERMENGAR',c:'#a984a6',p:.35,t:'Contam que me sacrifiquei. Eu estava cantando para a minha filha dormir. Bateram à porta e parei uma nota antes do fim.'},
+    {w:'ERMENGAR',c:'#a984a6',p:.35,t:'Eu disse *já volto*. Foi essa nota que ficou presa. A Teima é minha.'},
+    {w:'ERMENGAR',c:'#a984a6',p:.35,t:'Trancar-me aqui foi mais fácil do que subir e contar a ela.'},
+    {w:'ERMENGAR',c:'#a984a6',p:.35,t:'Agora se afaste, faísca. Ela já percebeu você.'},
+    NAR('A máscara se parte. O que respira ali atrás não é o rei.')],
+  defeat:[{w:'ERMENGAR',c:'#a984a6',p:.35,t:'Ela parou. Dá para ouvir a casa.'},
+    {w:'ERMENGAR',c:'#a984a6',p:.35,t:'Eu devia ter subido. Eram só vinte degraus.'},
+    NAR('Você recebeu o *SELO DO TRONO*.')]}}
+
 const MK=[mkOrd,mkAlva,mkRei];

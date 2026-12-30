@@ -6,9 +6,9 @@ Jogo de ação com história, em português, que roda no navegador. Visual de xi
 
 ## A história
 
-Em Lúmen, luz é memória: cada lanterna guarda o nome de uma pessoa. Uma noite o céu trincou e a canção de ninar da cidade parou numa nota: é o barulho. Quem o ouve fica preso no último gesto que fez. O rei Inácio engoliu o barulho para a filha, Luzia, poder dormir. Trancou-se atrás de três selos e disse *já volto*. Isso faz trezentos anos.
+Em Candúrnia, cada pessoa tem uma lanterna com o próprio nome. Uma noite, o rei Ermengar cantava para a filha dormir e parou uma nota antes do fim. A nota que faltou começou a se repetir. Chamaram aquilo de *a Teima*: quem a ouve fica preso no que estava fazendo. Ermengar a prendeu no próprio corpo, trancou-se atrás de três selos e disse *já volto*. Isso faz trezentos anos.
 
-Você é uma faísca sem nome. O jogo tem uma batalha de treino, três guardiões, Lúmen em 3D para explorar com nove memórias escondidas, dois enigmas e três finais. Quem acha as nove memórias descobre de onde a faísca veio.
+Você é a chama de uma lanterna que se quebrou no trigal. O jogo tem uma batalha de treino, três guardiões, Candúrnia em 3D para explorar com nove memórias escondidas, dois enigmas e três finais. Quem acha as nove memórias descobre de quem era a lanterna.
 
 ## Jogar no seu computador
 
