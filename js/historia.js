@@ -218,13 +218,13 @@ function deadInit(){
 }
 function retryFight(){resetFight();F.state='enter';F.retry=true;F.t=0;Music.play(boss.music)}
 function drawDead(){
-  const t=F.t,a=clamp(t*1.4,0,1);ctx.fillStyle=`rgba(17,13,13,${.84*a})`;ctx.fillRect(0,0,W,H);
+  const t=F.t,a=clamp(t*1.4,0,1);ctx.fillStyle=`rgba(17,13,13,${.84*a})`;cheia();
   ctx.globalAlpha=a;
   ctx.save();ctx.translate(W/2,128);ctx.scale(4.2,4.2);maskPath();ctx.fillStyle='#ecdfca';ctx.fill();ctx.strokeStyle=C.cyan;ctx.lineWidth=.4;ctx.stroke();
   ctx.fillStyle='#161114';for(const q of[-1,1]){ctx.beginPath();ctx.moveTo(q*8,-4);ctx.lineTo(q*2,-1);ctx.lineTo(q*4,3);ctx.closePath();ctx.fill()}
   ctx.strokeStyle=C.red;ctx.lineWidth=.55;ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(1.5,-8);ctx.lineTo(-2,-2);ctx.lineTo(3,5);ctx.lineTo(0,15);ctx.moveTo(-2,-2);ctx.lineTo(-9,2);ctx.stroke();ctx.restore();
   ctx.globalAlpha=1;
-  for(const s of DEAD.shards){const x=W/2+Math.cos(s.a)*s.r+s.vx*t,y=128+Math.sin(s.a)*s.r+s.vy*t+260*t*t;if(y>H+20)continue;ctx.save();ctx.translate(x,y);ctx.rotate(s.rot*t);ctx.globalAlpha=clamp(1-t/3.2,0,1);ctx.fillStyle='#ecdfca';ctx.beginPath();ctx.moveTo(0,-s.s);ctx.lineTo(s.s*.7,s.s*.6);ctx.lineTo(-s.s*.7,s.s*.5);ctx.fill();ctx.restore()}
+  for(const s of DEAD.shards){const x=W/2+Math.cos(s.a)*s.r+s.vx*t,y=128+Math.sin(s.a)*s.r+s.vy*t+260*t*t;if(y>H+VY+20)continue;ctx.save();ctx.translate(x,y);ctx.rotate(s.rot*t);ctx.globalAlpha=clamp(1-t/3.2,0,1);ctx.fillStyle='#ecdfca';ctx.beginPath();ctx.moveTo(0,-s.s);ctx.lineTo(s.s*.7,s.s*.6);ctx.lineTo(-s.s*.7,s.s*.5);ctx.fill();ctx.restore()}
   ctx.globalAlpha=a;
   titleIn('A LUZ APAGOU',W/2,262,40,C.red,t-.2);
   wick(W/2,304,300*seg(t,.3,.6),DEAD.pct/100,boss.col,a);
@@ -252,7 +252,7 @@ function drawFinal(){
   const bx=W/2-220,by=250,bw=440;T('CLEMÊNCIA',bx-12,by+8,13,C.yellow,'right',1,700,FT);T('COBIÇA',bx+bw+12,by+8,13,C.red,'left',1,700,FT);
   const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,C.yellow);g.addColorStop(.5,'#5f8a9c');g.addColorStop(1,C.red);ctx.fillStyle=g;ctx.fillRect(bx,by+4,bw,8);
   const px=bx+bw*(1-clamp((G.karma+9)/18,0,1));ctx.fillStyle='#f1e6cd';ctx.beginPath();ctx.arc(px,by+8,9,0,TAU);ctx.fill();ctx.globalCompositeOperation='source-over';dGlow(px,by+8,24,'#f1e6cd',.7);ctx.globalCompositeOperation='source-over';
-  {const g=ctx.createLinearGradient(0,320,0,400);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(1,'rgba(15,12,11,.78)');ctx.fillStyle=g;ctx.fillRect(0,320,W,H-320)}
+  {const g=ctx.createLinearGradient(0,320,0,400);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(1,'rgba(15,12,11,.78)');ctx.fillStyle=g;faixa(320,H+VY-320)}
   drawMenu();drawFx();drawPlayer();
 }
 const ENDINGS={
@@ -291,7 +291,7 @@ const CREDITS=[
   ['SONS E CÓDIGO','Efeitos sonoros, cutscenes e arte gerados por código neste jogo.']
 ];
 function drawCredits(){
-  ctx.fillStyle='rgba(17,13,14,.985)';ctx.fillRect(0,0,W,H);const c=MINF>0;TG('CRÉDITOS',W/2,c?40:80,36,C.cyan,'center'); // no celular: linhas mais largas e juntas
+  const larga=VX||VY;ctx.fillStyle=`rgba(17,13,14,${larga?.93:.985})`;cheia();if(larga)drawMotes(C.yellow,.4,1,1,VT);const c=MINF>0;TG('CRÉDITOS',W/2,c?40:80,36,C.cyan,'center'); // no celular: linhas mais largas e juntas
   let y=c?84:150;for(const[h,t]of CREDITS){if(h){y+=c?6:14;T(h,W/2,y,14,C.yellow,'center',1,700,FT);y+=c?25:26}const ln=wrapChars(parseAcc(t),c?930:800,15);drawRuns(ln,W/2,y,22,15,999,'#dad8c5',C.cyan,'center');y+=c?ln.length*MINF*1.2:ln.length*22+4}
   if(!c)flame(W/2,H-36,5,C.yellow,G.t);
 }

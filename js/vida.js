@@ -8,16 +8,16 @@ function vidaUpdate(dt){VT+=dt;BG.a+=dt*(G.scene==='fight'&&boss?(boss.stun>0?.0
 /* ---------- roda de raios: prancha redonda que gira devagar ---------- */
 const WH={};
 function wheel(k,cx,cy,ang,fn,a=1,sc=1){let c=WH[k];if(!c){c=WH[k]=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.scale(1/1.3,1/1.3);x.translate(780,780);fn(x)}
-  ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.rotate(ang);ctx.scale(sc,sc);ctx.drawImage(c,-780,-780,1560,1560);ctx.restore()}
+  if(VX||VY)sc*=1+Math.max(VX,VY)/600;ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.rotate(ang);ctx.scale(sc,sc);ctx.drawImage(c,-780,-780,1560,1560);ctx.restore()}
 /* monta as pranchas e as cores de um guardião antes da luta, para nada engasgar no meio dela */
-function warm(){const go=()=>{drawBg(boss.theme);boss.draw()},main=ctx,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;ctx=c.getContext('2d');ctx.scale(cv.width/W,cv.height/H);try{go();if(boss.id===2){boss.bsod=true;boss.phase=2;go();boss.bsod=false;boss.phase=0}else{boss.phase=2;go();boss.phase=0}for(const c of[C.yellow,C.orange,C.pink,C.cyan,C.red,C.green,C.blue,C.violet,BONE,PAPER,'#a984a6'])dGlow(0,0,4,c);dusk(.4)}finally{ctx=main}}
+function warm(){const go=()=>{drawBg(boss.theme);boss.draw()},main=ctx,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;ctx=c.getContext('2d');campo(ctx);try{go();if(boss.id===2){boss.bsod=true;boss.phase=2;go();boss.bsod=false;boss.phase=0}else{boss.phase=2;go();boss.phase=0}for(const c of[C.yellow,C.orange,C.pink,C.cyan,C.red,C.green,C.blue,C.violet,BONE,PAPER,'#a984a6'])dGlow(0,0,4,c);dusk(.4)}finally{ctx=main}}
 /* camada com paralaxe: sobra um pouco em cada borda para poder correr */
 function layer(k,fn,am,rot=0){ctx.save();ctx.translate(W/2-PLX.x*am,H/2-PLX.y*am*.5);if(rot)ctx.rotate(rot);ctx.scale(1.05,1.05);ctx.translate(-W/2,-H/2);plate(k,fn);ctx.restore()}
 
 /* ---------- o que o vento traz ---------- */
 const LEAF=Array.from({length:26},(_,i)=>({x:rnd(0,W+80),y:rnd(0,H+80),s:rnd(.6,1.3),v:rnd(26,64),p:rnd(0,6),r:rnd(-1.6,1.6),c:i%3}));
 function wind(kind,cols,a=.5,sp=1){const t=G.rainT;
-  for(const l of LEAF){const x=((l.x+t*l.v*.7*sp+Math.sin(t*.9+l.p)*34)%(W+80))-40,y=((l.y+t*l.v*sp)%(H+80))-40;ctx.save();ctx.translate(x,y);ctx.rotate(t*l.r+l.p);ctx.scale(l.s*Math.cos(t*2.1+l.p),l.s);ctx.globalAlpha=a;ctx.fillStyle=cols[l.c];ctx.beginPath();
+  for(const l of LEAF){const lw=W+80+2*VX,x=((l.x*lw/(W+80)+t*l.v*.7*sp+Math.sin(t*.9+l.p)*34)%lw)-40-VX,y=((l.y+t*l.v*sp)%(H+80+2*VY))-40-VY;ctx.save();ctx.translate(x,y);ctx.rotate(t*l.r+l.p);ctx.scale(l.s*Math.cos(t*2.1+l.p),l.s);ctx.globalAlpha=a;ctx.fillStyle=cols[l.c];ctx.beginPath();
     if(kind==='folha'){ctx.moveTo(-9,0);ctx.quadraticCurveTo(0,-7,10,0);ctx.quadraticCurveTo(0,7,-9,0)}
     else if(kind==='caco'){ctx.moveTo(0,-9);ctx.lineTo(7,5);ctx.lineTo(-6,8)}
     else{ctx.moveTo(-7,-5);ctx.lineTo(7,-6);ctx.lineTo(6,6);ctx.lineTo(-6,5)}
@@ -26,17 +26,18 @@ function wind(kind,cols,a=.5,sp=1){const t=G.rainT;
 /* ---------- luz: o cenário fica na penumbra e só aparece onde alguma coisa arde ---------- */
 const LM={c:document.createElement('canvas')};LM.c.width=240;LM.c.height=160;LM.x=LM.c.getContext('2d');
 LM.s=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.8)');g.addColorStop(.7,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c})();
-function dusk(amb){if(BLM.off)return;const x=LM.x,k=.25,s=LM.s,hole=(a,b,r,al)=>{x.globalAlpha=al;x.drawImage(s,(a-r)*k,(b-r)*k,r*2*k,r*2*k)};
-  x.globalCompositeOperation='copy';x.globalAlpha=1;x.fillStyle=`rgba(9,7,8,${amb})`;x.fillRect(0,0,240,160);x.globalCompositeOperation='destination-out';
+function dusk(amb){if(BLM.off)return;const x=LM.x,k=.25,s=LM.s,hole=(a,b,r,al)=>{x.globalAlpha=al;x.drawImage(s,(a+VX-r)*k,(b+VY-r)*k,r*2*k,r*2*k)};
+  const lw=Math.round((W+2*VX)*k),lh=Math.round((H+2*VY)*k);if(LM.c.width!==lw||LM.c.height!==lh){LM.c.width=lw;LM.c.height=lh}
+  x.globalCompositeOperation='copy';x.globalAlpha=1;x.fillStyle=`rgba(9,7,8,${amb})`;x.fillRect(0,0,lw,lh);x.globalCompositeOperation='destination-out';
   if(!P.dead)hole(P.x,P.y,300+Math.sin(G.t*7)*8+(P.beam>0?260:0),1);
   if(boss&&!boss.gone){hole(boss.x,boss.y+40,430+Math.sin(G.t*2.3)*14,.9)}
-  for(const l of lasers)if(l.t>l.warn){if(l.k==='h')for(let q=0;q<=W;q+=120)hole(q,l.y,170,.5);else if(l.k==='v')for(let q=0;q<=H;q+=120)hole(l.x,q,170,.5);else for(let q=0;q<l.len;q+=130)hole(l.x+Math.cos(l.ang)*q,l.y+Math.sin(l.ang)*q,170,.5)}
+  for(const l of lasers)if(l.t>l.warn){if(l.k==='h')for(let q=-Math.ceil(VX/120)*120;q<=W+VX;q+=120)hole(q,l.y,170,.5);else if(l.k==='v')for(let q=0;q<=H;q+=120)hole(l.x,q,170,.5);else for(let q=0;q<l.len;q+=130)hole(l.x+Math.cos(l.ang)*q,l.y+Math.sin(l.ang)*q,170,.5)}
   for(let i=0;i<eb.length;i+=eb.length>60?4:2)hole(eb[i].x,eb[i].y,70,.45);
   for(const f of fx)if(f.k===1)hole(f.x,f.y,f.r2*1.6,f.life/f.max*.8);
-  x.globalAlpha=1;ctx.save();ctx.imageSmoothingQuality='high';ctx.drawImage(LM.c,0,0,W,H);ctx.restore()}
+  x.globalAlpha=1;ctx.save();ctx.imageSmoothingQuality='high';telaToda(LM.c);ctx.restore()}
 
 /* ---------- a prancha respira: o veio da madeira muda de lugar, como em desenho feito à mão ---------- */
-function grain(){const b=CFG.red?0:Math.floor(VT*5)%4;ctx.save();if(b){ctx.translate(b&1?W:0,b&2?H:0);ctx.scale(b&1?-1:1,b&2?-1:1)}ctx.drawImage(OVL,0,0,W,H);ctx.restore()}
+function grain(){const tk=VX+'x'+VY;if(tk!==OVLk){OVLk=tk;OVL=fazOvl()}const b=CFG.red?0:Math.floor(VT*5)%4;ctx.save();if(b){ctx.translate(b&1?W:0,b&2?H:0);ctx.scale(b&1?-1:1,b&2?-1:1)}telaToda(OVL);ctx.restore()}
 
 /* ---------- lascas ---------- */
 function chips(x,y,n,cols,spd=260){if(fx.length>240)return;for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.3,1)*spd;fx.push({k:2,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,life:rnd(.4,.8),max:.8,col:pick(cols),r:rnd(2.5,6.5),a:rnd(0,6),va:rnd(-12,12)})}}

@@ -98,19 +98,23 @@ function drawFx(){
 }
 function clearAll(toSparks=true){
   if(toSparks)for(const b of eb)if(Math.random()<.5)burst(b.x,b.y,b.col,2,80,.4,2);
-  eb.length=0;lasers.length=0;haz.length=0;
+  eb.length=0;FORA.length=0;lasers.length=0;haz.length=0;
 }
 
 /* ---------- projéteis inimigos ---------- */
 function sp(x,y,ang,spd,o){spd*=G.spdMul;const b={x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:6,col:C.pink,k:0,ax:0,ay:0,age:0,gz:0,...o};eb.push(b);return b}
 const aim=(x,y)=>Math.atan2(P.y-y,P.x-x);
 function ring(x,y,n,spd,off,o,skip){for(let i=0;i<n;i++){if(skip&&skip(i))continue;sp(x,y,off+i/n*TAU,spd,o)}}
-function updateEB(dt,canHit){
+/* em tela larga o projétil que sai do jogo (e não fere mais) continua desenhado até sumir da tela, em vez de sumir no meio do cenário */
+const FORA=[];
+function updateFora(dt){for(let i=FORA.length-1;i>=0;i--){const b=FORA[i];b.age+=dt;b.vx+=b.ax*dt;b.vy+=b.ay*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.fora=(b.fora||0)+dt;
+  if(b.fora>3||b.x<-VX-40||b.x>W+VX+40||b.y<-VY-70||b.y>H+VY+70)FORA.splice(i,1)}}
+function updateEB(dt,canHit){updateFora(dt);
   let hit=false,perf=false; // hurt() mexe em eb: só pode rodar depois do laço
   for(let i=eb.length-1;i>=0;i--){
     const b=eb[i];b.age+=dt;if(b.upd)b.upd(b,dt);
     b.vx+=b.ax*dt;b.vy+=b.ay*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.dead||(!b.keep&&(b.x<-70||b.x>W+70||b.y<-70||b.y>H+70))){eb[i]=eb[eb.length-1];eb.pop();continue}
+    if(b.dead||(!b.keep&&(b.x<-70||b.x>W+70||b.y<-70||b.y>H+70))){if(!b.dead&&(VX>60||VY>60))FORA.push(b);eb[i]=eb[eb.length-1];eb.pop();continue}
     if(!canHit)continue;
     if(P.barA>.5&&!b.pierce&&dist(b.x,b.y,P.x,P.y)<S.barR+b.r){
       burst(b.x,b.y,C.cyan,3,120,.3,2);P.bf=1;A.absorb();if(P.parry>0)perf=true;
@@ -127,12 +131,13 @@ function updateEB(dt,canHit){
   if(hit)hurt();
 }
 function drawEB(){
-  if(eb.length<170)for(const b of eb)if(b.k!==3)dGlow(b.x,b.y,b.r*3.6+8,b.col,.55);
+  const todos=FORA.length?eb.concat(FORA):eb;
+  if(eb.length<170)for(const b of todos)if(b.k!==3)dGlow(b.x,b.y,b.r*3.6+8,b.col,.55);
   // rastro de brasa atrás de cada projétil
-  if(eb.length<230)for(const b of eb)if(b.k===0||b.k===1){const v=Math.hypot(b.vx,b.vy);if(v<30)continue;const ux=b.vx/v,uy=b.vy/v,l=b.r*2.2+v*.045,w=b.r*.8;ctx.globalAlpha=.42;ctx.fillStyle=b.col;ctx.beginPath();ctx.moveTo(b.x-uy*w,b.y+ux*w);ctx.lineTo(b.x-ux*l,b.y-uy*l);ctx.lineTo(b.x+uy*w,b.y-ux*w);ctx.fill()}
+  if(eb.length<230)for(const b of todos)if(b.k===0||b.k===1){const v=Math.hypot(b.vx,b.vy);if(v<30)continue;const ux=b.vx/v,uy=b.vy/v,l=b.r*2.2+v*.045,w=b.r*.8;ctx.globalAlpha=.42;ctx.fillStyle=b.col;ctx.beginPath();ctx.moveTo(b.x-uy*w,b.y+ux*w);ctx.lineTo(b.x-ux*l,b.y-uy*l);ctx.lineTo(b.x+uy*w,b.y-ux*w);ctx.fill()}
   ctx.globalAlpha=1;
-  for(const b of eb)if(b.k!==3&&b.k!==5){ctx.fillStyle=INK;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(b.k===1?1.35:1)+4,0,TAU);ctx.fill()}
-  for(const b of eb){
+  for(const b of todos)if(b.k!==3&&b.k!==5){ctx.fillStyle=INK;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(b.k===1?1.35:1)+4,0,TAU);ctx.fill()}
+  for(const b of todos){
     if(b.k===0){ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,b.r+1,0,TAU);ctx.fill();ctx.fillStyle=BONE;ctx.beginPath();ctx.arc(b.x,b.y,b.r*.42,0,TAU);ctx.fill()}
     else if(b.k===1){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));ctx.fillStyle=b.col;ctx.beginPath();ctx.moveTo(b.r*1.9,0);ctx.lineTo(0,b.r);ctx.lineTo(-b.r*1.4,0);ctx.lineTo(0,-b.r);ctx.closePath();ctx.fill();ctx.fillStyle=BONE;ctx.beginPath();ctx.moveTo(b.r*1.2,0);ctx.lineTo(-b.r*.6,b.r*.3);ctx.lineTo(-b.r*.6,-b.r*.3);ctx.fill();ctx.restore()}
     else if(b.k===5){const f=.35+.65*Math.abs(Math.sin(b.age*13+b.sd));ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx)+Math.PI/2);for(const[g,c]of[[3,INK],[0,b.col]]){ctx.fillStyle=c;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(0,-4-g);ctx.lineTo(s*(16*f+g),-11-g);ctx.lineTo(s*(12*f+g),3+g*.5);ctx.lineTo(s*(8*f+g),10+g);ctx.lineTo(0,5+g);ctx.fill()}}ctx.fillStyle=BONE;ctx.beginPath();ctx.ellipse(0,0,2.6,7.5,0,0,TAU);ctx.fill();ctx.restore()}
@@ -163,7 +168,7 @@ function drawLasers(){
   for(const l of lasers){
     ctx.save();ctx.globalCompositeOperation='source-over';
     let x=0,y=0,len=0,ang=0;
-    if(l.k==='h'){x=0;y=l.y;ang=0;len=W}else if(l.k==='v'){x=l.x;y=0;ang=Math.PI/2;len=H}else{x=l.x;y=l.y;ang=l.ang;len=l.len}
+    if(l.k==='h'){x=-VX;y=l.y;ang=0;len=W+2*VX}else if(l.k==='v'){x=l.x;y=-VY;ang=Math.PI/2;len=H+2*VY}else{x=l.x;y=l.y;ang=l.ang;len=l.len}
     ctx.translate(x,y);ctx.rotate(ang);
     if(l.t<l.warn){const pr=l.t/l.warn;
       ctx.globalAlpha=.07+.1*pr;ctx.fillStyle=l.col;ctx.fillRect(0,-l.w/2,len,l.w);

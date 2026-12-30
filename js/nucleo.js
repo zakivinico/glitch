@@ -29,17 +29,33 @@ let TOUCH=false;
 /* ---------- tela ---------- */
 let QS=1; // escala de resolução: cai sozinha em aparelho lento
 const CEL=matchMedia('(pointer:coarse)'),GIRE=matchMedia('(orientation:portrait) and (pointer:coarse)'); // aparelho de toque; em pé, o jogo espera
+/* celular deitado: o canvas cobre a tela toda. O campo de jogo segue 960x640, inteiro e no centro; VX e VY são o que sobra de cada lado, em unidades do jogo, e ali só entra cenário (no computador valem 0) */
+let VX=0,VY=0,EP=1,medida=''; // EP: pixels do canvas por unidade do jogo
 function resize(){
-  const dpr=Math.min(window.devicePixelRatio||1,2)*QS,sc=Math.min(innerWidth/W,innerHeight/H);
-  const cw=Math.floor(W*sc),ch=Math.floor(H*sc);
-  cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=((innerWidth-cw)/2)+'px';cv.style.top=((innerHeight-ch)/(TOUCH&&innerHeight>innerWidth?4:2))+'px';
-  cv.width=Math.floor(cw*dpr);cv.height=Math.floor(ch*dpr);
-  MINF=(TOUCH||CEL.matches)&&innerWidth>innerHeight?12*W/cw:0;
+  const iw=innerWidth,ih=innerHeight,dpr=Math.min(window.devicePixelRatio||1,2)*QS,deitado=CEL.matches&&iw>ih,k=[iw,ih,dpr,deitado,TOUCH].join();
+  if(k===medida)return;medida=k;
+  const sc=Math.min(iw/W,ih/H),cw=deitado?iw:Math.floor(W*sc),ch=deitado?ih:Math.floor(H*sc);
+  VX=deitado?Math.max(0,(iw/sc-W)/2):0;VY=deitado?Math.max(0,(ih/sc-H)/2):0;
+  cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=((iw-cw)/2)+'px';cv.style.top=((ih-ch)/(TOUCH&&ih>iw?4:2))+'px';
+  cv.width=Math.floor(cw*dpr);cv.height=Math.floor(ch*dpr);EP=cv.width/(W+2*VX);
+  MINF=(TOUCH||CEL.matches)&&iw>ih?12*W/Math.floor(W*sc):0;
 }
-addEventListener('resize',resize);resize();
+/* a tela inteira, em coordenadas do campo */
+const campo=x=>x.setTransform(EP,0,0,EP,VX*EP,VY*EP);
+const cheia=(x=ctx)=>x.fillRect(-VX,-VY,W+2*VX,H+2*VY);
+const faixa=(y,h,x=ctx)=>x.fillRect(-VX,y,W+2*VX,h);
+const telaToda=(img,x=ctx)=>x.drawImage(img,-VX,-VY,W+2*VX,H+2*VY);
+/* logo depois de girar, muito celular ainda informa o tamanho antigo: confere de novo um pouco depois */
+let conf=[];
+function remedir(){resize();conf.forEach(clearTimeout);conf=[150,500,1200].map(t=>setTimeout(resize,t))}
+for(const n of['resize','orientationchange'])addEventListener(n,remedir);
+document.addEventListener('fullscreenchange',remedir);
+if(window.visualViewport)visualViewport.addEventListener('resize',remedir);
+resize();
 
 /* ---------- entrada ---------- */
-function mapMouse(e){const r=cv.getBoundingClientRect();In.mx=clamp((e.clientX-r.left)/r.width*W,0,W);In.my=clamp((e.clientY-r.top)/r.height*H,0,H)}
+const pxU=r=>r.width/(W+2*VX); // pixels de tela por unidade do jogo
+function mapMouse(e){const r=cv.getBoundingClientRect(),u=pxU(r);In.mx=clamp((e.clientX-r.left)/u-VX,0,W);In.my=clamp((e.clientY-r.top)/u-VY,0,H)}
 function btns(e){In.l=(e.buttons&1)!==0;In.r=(e.buttons&2)!==0}
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'){touchMove(e);return}mapMouse(e);btns(e)});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;setTouch(false);mapMouse(e);btns(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -52,13 +68,19 @@ const TP={id:null,x:0,y:0,wh:0};
 const inCombat=()=>G.scene==='fight'&&(F.state==='play'||F.state==='enter')&&!G.paused&&!OV.kind;
 function setTouch(v){if(TOUCH===v)return;TOUCH=v;resize()}
 function touchMove(e){if(e.pointerId!==TP.id||GIRE.matches)return;
-  if(inCombat()){const w=cv.getBoundingClientRect().width,k=W/w*1.35;In.mx=clamp(In.mx+(e.clientX-TP.x)*k,0,W);In.my=clamp(In.my+(e.clientY-TP.y)*k,0,H);TP.x=e.clientX;TP.y=e.clientY}
+  if(inCombat()){const k=1.35/pxU(cv.getBoundingClientRect());In.mx=clamp(In.mx+(e.clientX-TP.x)*k,0,W);In.my=clamp(In.my+(e.clientY-TP.y)*k,0,H);TP.x=e.clientX;TP.y=e.clientY}
   else{TP.x=e.clientX;TP.y=e.clientY;mapMouse(e)}}
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;setTouch(true);A.init();
   if(GIRE.matches||e.target.closest&&e.target.closest('#pad'))return;
   if(TP.id!==null&&inCombat())return;
   TP.id=e.pointerId;TP.x=e.clientX;TP.y=e.clientY;
   if(!inCombat()){mapMouse(e);In.click=true}});
+/* aparelho de toque: o primeiro toque pede tela cheia e tenta travar deitado. Uma vez só: quem sair não é puxado de volta. Onde o navegador não deixa (iPhone), nada acontece.
+   É no soltar do dedo porque, no toque, é o que o navegador aceita como gesto */
+let pediuTela=false;
+addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||pediuTela||!CEL.matches)return;pediuTela=true;
+  const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen)return;
+  try{const p=el.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}});
 const pad=document.getElementById('pad'),PB={};
 for(const id of['bP','bQ','bA','bS','bF','bK','bE'])PB[id]=document.getElementById(id);
 function hold(b,dn,up){b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('d');dn()});

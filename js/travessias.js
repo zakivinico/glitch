@@ -58,22 +58,22 @@ function crossUpdate(dt){
     else if(CR.st==='door'&&CR.rt>.9){if((go&&crRead())||CR.rt>9){if(CR.lv>=MIR.length)crossEnd();else{mirLoad();crSay('Mais um patamar. A vela só acende se a luz *passar por ela*.')}}else if(go)CR.tt=99}
   }}
 const crPos=()=>2700*Ez.io(clamp(CR.t/6.4,0,1));
-function crTown(k,base,seed,sc,ink,edge,pos){const x=-(pos%W);for(const o of[0,W]){ctx.save();ctx.translate(x+o,0);plate(k,q=>town(q,base,seed,ink,edge,'#db8f32',.12,sc));ctx.restore()}}
-function crText(y=H-56){ctx.fillStyle='rgba(15,12,11,.8)';const g=ctx.createLinearGradient(0,y-70,0,y-6);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(1,'rgba(15,12,11,.92)');ctx.fillStyle=g;ctx.fillRect(0,y-70,W,H-y+70);
+function crTown(k,base,seed,sc,ink,edge,pos){const x=-(pos%W);for(const o of VX?[-W,0,W,2*W]:[0,W]){ctx.save();ctx.translate(x+o,0);plate(k,q=>town(q,base,seed,ink,edge,'#db8f32',.12,sc),false);ctx.restore()}if(VY){ctx.fillStyle=ink;faixa(H-1,VY+1)}}
+function crText(y=H-56){ctx.fillStyle='rgba(15,12,11,.8)';const g=ctx.createLinearGradient(0,y-70,0,y-6);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(1,'rgba(15,12,11,.92)');ctx.fillStyle=g;faixa(y-70,H+VY-y+70);
   if(!CR.lines)CR.lines=wrapChars(CR.txt,800,21);drawRuns(CR.lines,W/2,y-(CR.lines.length-1)*14,30,21,CR.tt*42,'#eadfc8',C.yellow,'center')}
 function drawCross(){
   if(CR.i){drawStairs();return}
   const pos=crPos(),walk=CR.st==='walk';
-  ctx.fillStyle='#191819';ctx.fillRect(0,0,W,H);wheel('wc',700,120,BG.a,x=>rays(x,0,0,90,800,70,'#4a3b34',.6,9));
+  ctx.fillStyle='#191819';cheia();wheel('wc',700,120,BG.a,x=>rays(x,0,0,90,800,70,'#4a3b34',.6,9));
   plate('crs',x=>{x.fillStyle='#d9c79c';x.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,q=58+((i*7)%4);x.lineTo(700+Math.cos(a)*q,120+Math.sin(a)*q)}x.fill()});dGlow(700,120,230,'#eec463',.13);
   crTown('crf',470,17,.8,'#221d1c','#4f3d33',pos*.25+PLX.x*20);crTown('crn',560,23,1.25,'#16110f','#7a5a40',pos*.6+PLX.x*40);
-  ctx.fillStyle=INK;ctx.fillRect(0,556,W,H-556);ctx.fillStyle='#6b4630';for(let i=0;i<14;i++){const x=((i*83-pos)%(W+160)+W+160)%(W+160)-80;ctx.fillRect(x,566+(i%4)*9,50,1.6)}
+  ctx.fillStyle=INK;faixa(556,H+VY-556);ctx.fillStyle='#6b4630';for(let i=0;i<14;i++){const x=((i*83-pos)%(W+160)+W+160)%(W+160)-80;for(const o of VX?[-W-160,0,W+160]:[0])ctx.fillRect(x+o,566+(i%4)*9,50,1.6)}
   if(walk){ // o povo, parado no último gesto
-    for(let k=0;k<9;k++){const x=500+k*330-pos;if(x<-90||x>W+90)continue;const on=(CR.wl||[])[k],e=on?Ez.back(clamp((G.t-on)/.5,0,1)):0;ctx.strokeStyle='#6b5a4c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,558);ctx.lineTo(x,340);ctx.lineTo(x+34,340);ctx.stroke();lampS(x+34,362,1+e*.12,on?C.yellow:null);if(on)dGlow(x+34,380,190*e,C.orange,.45);
+    for(let k=0;k<9;k++){const x=500+k*330-pos;if(x<-90-VX||x>W+90+VX)continue;const on=(CR.wl||[])[k],e=on?Ez.back(clamp((G.t-on)/.5,0,1)):0;ctx.strokeStyle='#6b5a4c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,558);ctx.lineTo(x,340);ctx.lineTo(x+34,340);ctx.stroke();lampS(x+34,362,1+e*.12,on?C.yellow:null);if(on)dGlow(x+34,380,190*e,C.orange,.45);
       const fx_=x+150;dGlow(fx_,500,120,C.orange,.16);sFig(fx_,552,1.3,'#3d2b22',{hollow:true,arm:Math.sin(G.t*3+k)*1.2});if(k%3===0){ctx.strokeStyle='#5a4030';ctx.lineWidth=5;const a=Math.sin(G.t*3+k)*.25;ctx.save();ctx.translate(fx_+26,505);ctx.rotate(.25+a);ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(0,52);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,62);ctx.lineTo(0,42);ctx.lineTo(12,62);ctx.fillStyle='#5a4030';ctx.fill();ctx.restore()}}
     bird(W*.2+CR.t*90,190+Math.sin(CR.t*2)*24,1.3,G.t,'#0d0a09');drawMotes(C.yellow,.4,1,1);drawFlies();drawFx();drawPlayer();bloom();crText();crSkip();return}
   const e=Ez.back(clamp((CR.t-6.4)/.7,0,1)),dy=(1-e)*-330;
-  ctx.strokeStyle='#8a7458';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,150+dy);for(let i=0;i<5;i++)ctx.quadraticCurveTo(LX(i)-80,186+dy,LX(i),172+dy);ctx.quadraticCurveTo(W-60,190+dy,W,150+dy);ctx.stroke();
+  ctx.strokeStyle='#8a7458';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-VX,150-VX*.12+dy);if(VX)ctx.lineTo(0,150+dy);else ctx.moveTo(0,150+dy);for(let i=0;i<5;i++)ctx.quadraticCurveTo(LX(i)-80,186+dy,LX(i),172+dy);ctx.quadraticCurveTo(W-60,190+dy,W,150+dy);if(VX)ctx.lineTo(W+VX,150-VX*.12+dy);ctx.stroke();
   for(let i=0;i<5;i++){const x=LX(i),sw=Math.sin(G.t*1.1+i)*.05+(CR.st==='wrong'?Math.sin(CR.rt*30+i)*.12*Math.max(0,1-CR.rt):0),l=CR.lit[i],hv=CR.st==='echo'&&CR.hov===i,help=CR.st==='echo'&&CR.err>1&&CR.seq[CR.pos]===i?.25+.2*Math.sin(G.t*5):0,L=Math.max(l,help);
     ctx.save();ctx.translate(x,172+dy);ctx.rotate(sw);ctx.strokeStyle='#8a7458';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,LY(i)-200);ctx.stroke();const c=CR.st==='wrong'?C.red:C.yellow,s=1.9*(1+l*.12+(hv?.08:0));if(L>.02)dGlow(0,LY(i)-172,170,c,.75*L);lampS(0,LY(i)-172,s,L>.12?c:null);
     ctx.restore();const na=Math.max(l,hv?.75:.32);T(LAMPS[i].n,x,LY(i)+62+dy,17,BONE,'center',na,700,FT)}
@@ -84,14 +84,14 @@ function drawCross(){
   wind('folha',['#5a4030','#6b4630','#3d2b22'],.5,.7);drawMotes(C.yellow,.35,1,1);drawFx();drawPlayer();bloom();crText();crSkip()}
 function crSkip(){if(!TOUCH)T('S pula',W-24,24,14,BONE,'right',.4*(1-seg(CR.t,5,1)))}
 function drawStairs(){
-  ctx.fillStyle='#17131a';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#17131a';cheia();
   if(CR.st==='walk'){const u=230*Ez.io(clamp(CR.t/6.4,0,1)),f=u%1,n0=Math.floor(u),sw=112,sh=58;
-    ctx.save();ctx.translate(-u*22%W,0);ctx.restore();plate('strb',x=>{x.fillStyle='#17131a';x.fillRect(0,0,W,H);rays(x,480,320,120,900,80,'#3b2d47',.7,14)});
-    for(let i=-6;i<8;i++){const n=n0+i,x=W/2+(i-f)*sw-60,y=390+(i-f)*sh;if(n<0)continue;ctx.fillStyle=n%2?'#1c1620':'#130f13';ctx.fillRect(x,y,sw+1,H);ctx.fillStyle='#7d6488';ctx.fillRect(x,y,sw+1,2.4);ctx.fillRect(x,y,2,sh);
+    ctx.save();ctx.translate(-u*22%W,0);ctx.restore();plate('strb',x=>{x.fillStyle='#17131a';cheia(x);rays(x,480,320,120,900,80,'#3b2d47',.7,14)});
+    const al=Math.ceil(VX/sw);for(let i=-6-al;i<8+al;i++){const n=n0+i,x=W/2+(i-f)*sw-60,y=390+(i-f)*sh;if(n<0)continue;ctx.fillStyle=n%2?'#1c1620':'#130f13';ctx.fillRect(x,y,sw+1,H+VY*2);ctx.fillStyle='#7d6488';ctx.fillRect(x,y,sw+1,2.4);ctx.fillRect(x,y,2,sh);
       if(n>0&&n<=200){const v=Math.abs(crVel())<9?1:.35;T(String(n),x+sw/2,y+30,24,'#e6dcc6','center',.8*v,700,FT)}if(n%8===0){lampS(x+20,y-120,.9,n<60?C.orange:null)}}
-    for(let i=0;i<10;i++){const v=crVel();if(v<8)break;const y=(i*71+G.t*900)%H;ctx.fillStyle='rgba(241,230,205,.09)';ctx.save();ctx.translate((i*137)%W,y);ctx.rotate(.48);ctx.fillRect(0,0,v*3,2);ctx.restore()}
+    for(let i=0;i<10;i++){const v=crVel();if(v<8)break;const y=(i*71+G.t*900)%H;ctx.fillStyle='rgba(241,230,205,.09)';ctx.save();ctx.translate((i*137)%(W+2*VX)-VX,y);ctx.rotate(.48);ctx.fillRect(0,0,v*3,2);ctx.restore()}
     drawMotes('#a984a6',.5,-1,3);drawFlies();drawFx();drawPlayer();bloom();crText();crSkip();return}
-  ctx.fillStyle='#1a151d';ctx.fillRect(0,0,W,H);wheel('wm',480-PLX.x*14,300,BG.a*1.4,x=>rays(x,0,0,300,800,80,'#33273d',.65,18));wind('caco',['#4a3a58','#5a4a3e','#3c5a54'],.5,.7);
+  ctx.fillStyle='#1a151d';cheia();wheel('wm',480-PLX.x*14,300,BG.a*1.4,x=>rays(x,0,0,300,800,80,'#33273d',.65,18));wind('caco',['#4a3a58','#5a4a3e','#3c5a54'],.5,.7);
   plate('mirb',x=>{x.fillStyle='#110d12';x.fillRect(120,104,720,374);x.strokeStyle='#5d4a66';x.lineWidth=3;x.strokeRect(120,104,720,374);
     x.fillStyle='#2c2333';for(let r=0;r<5;r++)for(let c=0;c<9;c++){x.beginPath();x.arc(192+c*72,150+r*66,2,0,TAU);x.fill()}});
   const L=MIR[Math.min(CR.st==='door'?CR.lv-1:CR.lv,MIR.length-1)],op=CR.st==='door'?seg(CR.rt,.1,.8):0;
@@ -117,5 +117,5 @@ function storyLines(){const o=G.outcomes,L=['Em Candúrnia, cada pessoa tem uma 
   ['*Bragamonte*, que fechou o portão com gente do lado de fora,','*Ozminda*, que aceitou ficar cega para vigiar a lanterna,','*Ermengar*, que não teve coragem de subir,'].forEach((n,i)=>{if(o[i])L.push(n+' '+(i===1?how[o[i]].replace('libertado','libertada').replace('apagado','apagada').replace('dele','dela'):how[o[i]])+'.')});
   if(memN())L.push('Memórias encontradas: *'+memN()+' de 9*.'+(memN()===9?' Você saiu da última lanterna de Avelim.':''));const s=G.scene;L.push('*Agora:* '+(s==='final'?'decida o que fazer com a Teima.':s==='end'?'a história terminou. Há outros finais.':o[2]?'suba ao quarto de Avelim.':o[1]?'desça a escada até o trono do rei.':o[0]?'atravesse a cidade até o salão de Ozminda.':'passe por Bragamonte, no portão.'));return L}
 function openStory(){ovMenu('hist',[{x:W/2-150,y:566,w:300,h:46,label:'VOLTAR',fs:20,col:C.yellow,cb:openPause}])}
-function drawStory(t){const e=Ez.back(clamp(t/.5,0,1));ctx.save();ctx.translate(0,(1-e)*H+Math.sin(VT*1.2)*3);const c=MINF>0;paper(c?30:120,34,c?900:720,512,PAPER,C.orange,10,12);T('A HISTÓRIA ATÉ AQUI',W/2,76,28,INK,'center',1,900,FT);let y=c?116:122;const now=storyLines();
+function drawStory(t){const e=Ez.back(clamp(t/.5,0,1));ctx.save();ctx.translate(0,(1-e)*(H+VY)+Math.sin(VT*1.2)*3);const c=MINF>0;paper(c?30:120,34,c?900:720,512,PAPER,C.orange,10,12);T('A HISTÓRIA ATÉ AQUI',W/2,76,28,INK,'center',1,900,FT);let y=c?116:122;const now=storyLines();
   now.forEach((l,i)=>{const ln=wrapChars(parseAcc(l),c?860:630,17);drawRuns(ln,c?50:165,y,24,17,999,i===now.length-1?'#7a2416':'#2c211b','#a5301f','left');y+=c?ln.length*MINF*1.2+4:ln.length*24+9});ctx.restore()}

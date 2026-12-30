@@ -31,15 +31,16 @@ function entalha(x,chao,lista,k,luz,amb=.13){
       let L=amb+Math.max(0,-n[1])*.08;if(p.e)L=p.e;else for(const l of luz){const a=l[0]-c[0],b=l[1]-c[1],e=l[2]-c[2],r=Math.hypot(a,b,e)||1;let nd=(n[0]*a+n[1]*b+n[2]*e)/r;if(p.flat)nd=Math.abs(nd);if(nd>0)L+=l[4]*(.25+.75*nd)/(1+r*r/(l[3]*l[3]))}
       const l=L>=1.02?5:clamp(Math.floor(L*5.2),0,4),g=clamp(Math.floor(p.z/k.far*4.6),0,4),col=p.col[i];
       let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;x.beginPath();for(const j of f){const u=s[j];x.lineTo(u[0],u[1]);x0=Math.min(x0,u[0]);x1=Math.max(x1,u[0]);y0=Math.min(y0,u[1]);y1=Math.max(y1,u[1])}
-      if(x1<-4||x0>W+4||y1<-4||y0>H+4)continue;x.closePath();x.fillStyle=tom(col,l,g,k.fc);x.fill();
+      if(x1<-4-VX||x0>W+4+VX||y1<-4-VY||y0>H+4+VY)continue;x.closePath();x.fillStyle=tom(col,l,g,k.fc);x.fill();
       if(!p.e&&l>0&&(x1-x0)*(y1-y0)>2600){x.globalAlpha=.05+l*.035;x.fillStyle=pat(PAPER,[-.75,.5,1.3,.1,.9,-.2][i%6],9,2,34);x.fill();x.globalAlpha=1}
       x.strokeStyle=fio(col,l,g,k.fc);x.stroke()}}};
   x.lineWidth=1.3;x.lineJoin='round';const pr=ps=>{for(const p of ps)p.z=vista(p.m,k)[2];return ps.filter(p=>p.z>k.near&&p.z<k.far*1.2).sort((a,b)=>b.z-a.z)};um(pr(chao));um(pr(lista))}
 /* cada maquete tem a própria chapa, refeita poucas vezes por segundo */
 const MAQ={};
-function maquete(k,fps,fn){let m=MAQ[k];if(!m){for(const q in MAQ)if(Object.keys(MAQ).length>3)delete MAQ[q];m=MAQ[k]={c:document.createElement('canvas'),t:-9}}const w=Math.round(Math.min(cv.width,BLM.off?720:1200)),h=Math.round(w*H/W),d=VT-m.t;
-  if(m.c.width!==w||d<0||d>=1/(BLM.off?8:fps)){if(m.c.width!==w){m.c.width=w;m.c.height=h}m.t=VT;const x=m.c.getContext('2d');x.setTransform(w/W,0,0,h/H,0,0);x.clearRect(0,0,W,H);fn(x,m)}
-  ctx.drawImage(m.c,0,0,W,H);return m}
+function maquete(k,fps,fn){let m=MAQ[k];if(!m){for(const q in MAQ)if(Object.keys(MAQ).length>3)delete MAQ[q];m=MAQ[k]={c:document.createElement('canvas'),t:-9}}const lw=W+2*VX,lh=H+2*VY,w=Math.round(Math.min(cv.width,BLM.off?720:1200)),h=Math.round(w*lh/lw),d=VT-m.t;
+  const muda=m.c.width!==w||m.c.height!==h||m.vx!==VX;
+  if(muda||d<0||d>=1/(BLM.off?8:fps)){if(muda){m.c.width=w;m.c.height=h;m.vx=VX}m.t=VT;const x=m.c.getContext('2d');x.setTransform(w/lw,0,0,h/lh,VX*w/lw,VY*h/lh);x.clearRect(-VX,-VY,lw,lh);fn(x,m)}
+  telaToda(m.c);return m}
 
 /* ---------- peças do mundo ---------- */
 const VIDRO=['#3f8a7a','#a8552c','#c08f36','#3f6f7c','#8a3a2c','#6fa08a'];

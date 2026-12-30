@@ -10,16 +10,16 @@ html,body{touch-action:none;overscroll-behavior:none}
 #pad button.v{display:flex}
 #pad #bQ{font-size:13px;letter-spacing:0}
 #pad button.d{opacity:1;transform:scale(.94)}
-#bF{--k:#8fc4b2;width:84px;height:84px;right:max(10px,env(safe-area-inset-right));bottom:14px}
+#bF{--k:#8fc4b2;width:84px;height:84px;right:max(10px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
 #bS{--k:#d24b2e;width:84px;height:84px;right:max(10px,env(safe-area-inset-right));bottom:108px}
 #bA{--k:#eec463;width:64px;height:64px;right:max(20px,env(safe-area-inset-right));bottom:204px}
 #bE{--k:#f1c75a;width:72px;height:72px;font-size:15px!important;right:max(106px,calc(env(safe-area-inset-right) + 96px));bottom:20px}
 #bQ{--k:#a984a6;width:56px;height:56px;left:max(10px,env(safe-area-inset-left));top:10px;font-size:10px}
 #bP{--k:#e4d6b8;width:46px;height:46px;right:max(10px,env(safe-area-inset-right));top:10px}
-#bK{--k:#e4d6b8;width:64px;height:46px;border-radius:12px;right:max(10px,env(safe-area-inset-right));bottom:14px}
+#bK{--k:#e4d6b8;width:64px;height:46px;border-radius:12px;right:max(10px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
 @media (orientation:portrait){#bF{bottom:60px}#bS{bottom:60px;right:108px}#bA{bottom:70px;right:206px}#bK{bottom:60px}#bE{right:14px;bottom:158px}}
 /* deitado: o CLARÃO vai para a faixa da esquerda, fora do jogo; encolhe (até 44 px) onde a faixa é estreita */
-@media (orientation:landscape){#bE{--f:calc((100vw - 150vh)/2);--d:clamp(44px,calc(var(--f) - 2px),72px);width:var(--d);height:var(--d);right:auto;left:max(env(safe-area-inset-left),clamp(0px,calc(var(--f) - var(--d)),10px));bottom:14px;font-size:clamp(12px,calc(var(--d)*.21),15px)!important}}
+@media (orientation:landscape){#bE{--f:calc((100vw - 150vh)/2);--d:clamp(44px,calc(var(--f) - 2px),72px);width:var(--d);height:var(--d);right:auto;left:max(env(safe-area-inset-left),clamp(0px,calc(var(--f) - var(--d)),10px));bottom:max(14px,env(safe-area-inset-bottom));font-size:clamp(12px,calc(var(--d)*.21),15px)!important}}
 @media (orientation:landscape) and (max-aspect-ratio:3/2){#bE{bottom:96px}}
 /* em pé, em aparelho de toque: só o aviso */
 #gire{display:none}

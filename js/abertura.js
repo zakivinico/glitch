@@ -19,17 +19,17 @@ function titleUpdate(dt){
   cidadeToca(dt);updateMenu(dt)}
 function titleBg(t){
   const cx=W/2,cy=205,px=-PLX.x,py=-PLX.y,s=t-IN.stamp,k=clamp(s/.5,0,1);
-  ctx.fillStyle='#171516';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#171516';cheia();
   if(s<=0)return;
   ctx.save();ctx.globalAlpha=k;ctx.translate(cx+px*8,cy+py*6);ctx.rotate(Math.sin(G.t*.11)*.05);ctx.scale(1.18,1.18);ctx.translate(-cx,-cy);plate('tray',x=>rays(x,cx,cy,212,900,84,'#8a4a2c',.75,5));ctx.restore();
   const z=lerp(1.7,1,Ez.back(k))*(1+Math.sin(G.t*.9)*.006);ctx.save();ctx.translate(cx+px*14,cy+py*10);ctx.scale(z,z);ctx.globalAlpha=k;dGlow(0,0,430,C.orange,.3*k);ctx.globalAlpha=k;ctx.translate(-cx,-cy);
   plate('tsun',x=>{x.fillStyle='#a63c26';x.beginPath();for(let i=0;i<=70;i++){const a=i/70*TAU,q=232+((i*37)%7)-3;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.fill()});ctx.restore();
   if(s>.2){const e=1-Ez.out(clamp((s-.2)/1.2,0,1));ctx.save();ctx.translate(0,e*380);cidade3D({k:'t',y:-430,z:-1330,rx:.2,h:.72,f:760});ctx.restore()}
   // um pássaro, atravessa o sol de vez em quando
-  const b=(G.t%13)/5;if(b<1)bird(lerp(-40,W+40,b),150+Math.sin(b*9)*26,1.5,G.t,INK);
-  const g=ctx.createLinearGradient(0,330,0,H);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(.35,'rgba(15,12,11,.45)');g.addColorStop(1,'rgba(15,12,11,.6)');ctx.globalAlpha=seg(s,.8,.8);ctx.fillStyle=g;ctx.fillRect(0,330,W,H-330);ctx.globalAlpha=1;
+  const b=(G.t%13)/5;if(b<1)bird(lerp(-40-VX,W+40+VX,b),150+Math.sin(b*9)*26,1.5,G.t,INK);
+  const g=ctx.createLinearGradient(0,330,0,H);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(.35,'rgba(15,12,11,.45)');g.addColorStop(1,'rgba(15,12,11,.6)');ctx.globalAlpha=seg(s,.8,.8);ctx.fillStyle=g;faixa(330,H+VY-330);ctx.globalAlpha=1;
   // lanternas de papel sobem da cidade
-  for(let i=0;i<7;i++){const q=((G.t*(.028+i*.003)+i*.37)%1),x=70+i*137+Math.sin(G.t*.6+i*2)*22+px*50,y=H+40-q*(H+120);lampS(x,y,.42+.1*(i%3),i%2?C.orange:C.yellow)}
+  const al=Math.ceil(VX/137);for(let i=-al;i<7+al;i++){const q=((G.t*(.028+(i+7)%7*.003)+i*.37+9)%1),x=70+i*137+Math.sin(G.t*.6+i*2)*22+px*50,y=H+40+VY-q*(H+120+2*VY);lampS(x,y,.42+.1*((i+9)%3),i%2?C.orange:C.yellow)}
   drawMotes(C.yellow,.5*k,1,1,G.rainT)}
 function bird(x,y,s,t,col){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=col;const f=Math.sin(t*15)*9;ctx.beginPath();ctx.moveTo(14,-1);ctx.lineTo(8,-4);ctx.quadraticCurveTo(0,-6,-9,0);ctx.lineTo(-17,-2);ctx.lineTo(-14,3);ctx.quadraticCurveTo(0,8,8,2);ctx.fill();ctx.beginPath();ctx.moveTo(5,-2);ctx.lineTo(-7,-3-f*1.5);ctx.lineTo(-6,1);ctx.fill();ctx.restore()}
 function drawTitle(){
@@ -39,7 +39,7 @@ function drawTitle(){
     ctx.translate(cx-PLX.x*22*(s>0?1:0),cy-PLX.y*14*(s>0?1:0));ctx.rotate(-.025);ctx.scale(z,z);
     T('GLITCH',9*m+j+gl,10*m,164,INK,'center',1,900,FT);if(s>0)T('GLITCH',-5*m-j-gl,3*m,164,C.yellow,'center',1,900,FT);T('GLITCH',0,0,164,s>0?BONE:'#c9b793','center',1,900,FT);ctx.restore()}
   if(s<1.1){ // o escuro recua da chama
-    const R=t<.8?10:t<IN.stamp?lerp(70,250,Ez.out(clamp((t-.8)/1,0,1)))+Math.sin(t*13)*7:lerp(250,1500,Ez.in(clamp(s/1.1,0,1))),g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(10,8,7,0)');g.addColorStop(.45,'rgba(10,8,7,.3)');g.addColorStop(1,'rgba(10,8,7,.985)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const R=t<.8?10:t<IN.stamp?lerp(70,250,Ez.out(clamp((t-.8)/1,0,1)))+Math.sin(t*13)*7:lerp(250,1500,Ez.in(clamp(s/1.1,0,1))),g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'rgba(10,8,7,0)');g.addColorStop(.45,'rgba(10,8,7,.3)');g.addColorStop(1,'rgba(10,8,7,.985)');ctx.fillStyle=g;cheia();
     if(t>.35&&t<.85){const k=(t-.35)/.5;for(let i=0;i<9;i++){const q=Math.max(0,k-i*.05);dGlow(lerp(120,214,q),lerp(262,205,q)+rnd(-2,2),16-i,C.yellow,.8*(1-i/9))}}
     if(t>.8){const h=s>0?clamp(s/.9,0,1):0,e=Ez.io(h),x=lerp(f.x,P.x,e),y=lerp(f.y,P.y,e)-Math.sin(h*Math.PI)*90,up=Ez.back(clamp((t-.8)/.4,0,1));dGlow(x,y-6,120*up,C.yellow,.7);if(h<1)flame(x,y,11*up,lerpCol(C.yellow,C.cyan,e),t,0)}
   }

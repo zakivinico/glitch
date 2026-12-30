@@ -81,7 +81,7 @@ function drawDialog(){
   const t=G.t;
   if(D.mode==='center'){
     const hasI=!!D.icon;
-    ctx.fillStyle='rgba(18,14,14,.5)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(18,14,14,.5)';cheia();
     if(!D.lines)D.lines=wrapChars(D.chars,700,25);
     const lh=40,y0=(hasI?H/2+40:H/2)-(D.lines.length-1)*lh/2-10;
     if(hasI)drawIcon(D.icon,W/2,170);
@@ -90,9 +90,9 @@ function drawDialog(){
     if(D.done)flame(W/2,H-50+Math.sin(t*3)*3,6,C.yellow,t);
     return}
   const nar=!D.w,col=nar?'#5f8a9c':D.c,e=seg(t,D.t0,.5,Ez.back),up=(1-e)*250,bw=W-72;
-  ctx.fillStyle=`rgba(18,14,13,${(D.ch&&D.chShown?.66:.26)*clamp((t-D.t0)*4,0,1)})`;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=`rgba(18,14,13,${(D.ch&&D.chShown?.66:.26)*clamp((t-D.t0)*4,0,1)})`;cheia();
   if(nar){ // narração: sem moldura, só a voz no escuro
-    const g=ctx.createLinearGradient(0,H-250,0,H-110);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(1,'rgba(15,12,11,.95)');ctx.fillStyle=g;ctx.fillRect(0,H-250,W,250);
+    const g=ctx.createLinearGradient(0,H-250,0,H-110);g.addColorStop(0,'rgba(15,12,11,0)');g.addColorStop(1,'rgba(15,12,11,.95)');ctx.fillStyle=g;faixa(H-250,250+VY);
     if(!D.lines)D.lines=wrapChars(D.chars,720,22);const y0=H-104-(D.lines.length-1)*17;
     const lw=60*seg(t,D.tl,.6);ctx.fillStyle=hexA(C.yellow,.7);ctx.fillRect(W/2-lw,y0-36,lw*2,1.6);
     drawRuns(D.lines,W/2,y0,34,22,D.shown,'#eadfc8',C.yellow,'center');

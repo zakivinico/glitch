@@ -18,7 +18,7 @@ function relicUpdate(dt){RL.t+=dt;updatePlayer(dt,false);updateFx(dt);const k=1-
     menu([{x:W/2-130,y:566,w:260,h:46,label:'GUARDAR',fs:20,col:q.c,cb:()=>{menu([]);RL.cb()}}])}
   if(In.skip&&RL.t>.3){menu([]);RL.cb();return}
   updateMenu(dt)}
-function drawRelic(){const q=RELIQ[RL.i],t=RL.t,e=Ez.back(clamp(t/.8,0,1));ctx.fillStyle='#151213';ctx.fillRect(0,0,W,H);wheel('wrel',W/2-PLX.x*20,270,BG.a*1.4,x=>rays(x,0,0,190,800,76,'#4a3b34',.6,44));dGlow(W/2,270,330,q.c,.3+.05*Math.sin(t*2));wind('papel',['#4a3324','#5e4028','#3a2c26'],.45,.6);
+function drawRelic(){const q=RELIQ[RL.i],t=RL.t,e=Ez.back(clamp(t/.8,0,1));ctx.fillStyle='#151213';cheia();wheel('wrel',W/2-PLX.x*20,270,BG.a*1.4,x=>rays(x,0,0,190,800,76,'#4a3b34',.6,44));dGlow(W/2,270,330,q.c,.3+.05*Math.sin(t*2));wind('papel',['#4a3324','#5e4028','#3a2c26'],.45,.6);
   const k=olho({x:0,y:0,z:-640,h:270/H,far:9000,fc:'#151213'}),ry=RL.ry+(1-e)*4,ps=poe(REL3[RL.i](VT),0,Math.sin(t*1.4)*6,0,.86*e+.01,ry,RL.rx,Math.sin(t*.9)*.03),fl=faiscaLuz(k,-330);fl[3]=520;fl[4]=.95;
   maquete('rel'+RL.i,24,x=>entalha(x,[],ps,k,[fl,[-260,-420,-420,700,.6]],.2));
   // letras gravadas atrás: seguem a peça, na perspectiva dela
