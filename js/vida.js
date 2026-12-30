@@ -52,7 +52,7 @@ function sweepBullets(max){let n=0;for(const b of eb){if(n++<max)spawnMotes(b.x,
 function clarao(){if(P.bl<100||P.dead||!boss||boss.gone)return;P.bl=0;P.beam=BEAM;CFG.clar=(CFG.clar||0)+1;P.inv=Math.max(P.inv,BEAM+.35);sweepBullets(36);lasers.length=0;
   A.burst();G.slowmo=.22;G.zoom=2;G.shake=16;G.flash=.45;G.flashCol=C.yellow;ringFx(P.x,P.y,BONE,10,420,.6);ringFx(P.x,P.y,C.yellow,10,260,.5);addScore(500)}
 const beamAng=()=>Math.atan2(boss.y+45-P.y,boss.x-P.x);
-function beamUpdate(dt){if(!(P.beam>0))return;P.beam-=dt;G.shake=Math.max(G.shake,6);const dm=52*S.dmg*dt*comboDmg();boss.hp-=dm;boss.flash=.09;BG.kick=Math.min(14,BG.kick+90*dt);ACC.v+=dm;ACC.x=boss.x;ACC.y=boss.y+40;ACC.c=true;addCombo(dt*4);bossStrain(dm*.35);
+function beamUpdate(dt){if(!(P.beam>0))return;P.beam-=dt;G.shake=Math.max(G.shake,6);const dm=88*S.dmg*dt*comboDmg();boss.hp-=dm;boss.flash=.09;BG.kick=Math.min(14,BG.kick+90*dt);ACC.v+=dm;ACC.x=boss.x;ACC.y=boss.y+40;ACC.c=true;addCombo(dt*4);bossStrain(dm*.35);
   const a=beamAng();for(let i=eb.length-1;i>=0;i--)if(segDist(eb[i].x,eb[i].y,P.x,P.y,P.x+Math.cos(a)*1200,P.y+Math.sin(a)*1200)<50){burst(eb[i].x,eb[i].y,C.yellow,1,90,.3,2);eb.splice(i,1)}
   if(Math.random()<dt*40)chips(boss.x+rnd(-60,60),boss.y+rnd(0,90),2,[boss.col,BONE,C.yellow],420)}
 function drawBeam(){if(!(P.beam>0)||!boss)return;const a=beamAng(),L=dist(P.x,P.y,boss.x,boss.y+45),k=Math.min(1,(BEAM-P.beam)*12,P.beam*5),o=Math.floor(VT*24)%2;
@@ -61,14 +61,28 @@ function drawBeam(){if(!(P.beam>0)||!boss)return;const a=beamAng(),L=dist(P.x,P.
   ctx.save();for(let i=0;i<=6;i++){const q=i/6;dGlow(lerp(P.x,boss.x,q),lerp(P.y,boss.y+45,q),110*k,C.orange,.32)}dGlow(boss.x,boss.y+45,230*k,C.yellow,.7);ctx.restore()}
 
 /* ---------- atordoamento: golpes no ponto fraco cansam o guardião até ele abrir a guarda ---------- */
-function bossStrain(d){if(!boss||boss.stun>0||boss.climax||F.state!=='play')return;boss.strain=(boss.strain||0)+d/(boss.max*(boss.tough||.2));if(boss.strain>=1)stagger()}
-function stagger(){boss.strain=0;boss.tough=(boss.tough||.2)*1.25;boss.stun=2.7;threads.length=0;lasers.length=0;haz.length=0;sweepBullets(40);
+function bossStrain(d){if(!boss||boss.stun>0||boss.climax||F.state!=='play')return;boss.strain=(boss.strain||0)+d/(boss.max*(boss.tough||.24));if(boss.strain>=1)stagger()}
+function stagger(){boss.strain=0;boss.tough=(boss.tough||.24)*1.25;boss.stun=2.7;threads.length=0;lasers.length=0;haz.length=0;sweepBullets(40);
   A.crack();G.slowmo=.45;G.zoom=1.8;G.shake=18;G.flash=.3;G.flashCol=boss.col;ringFx(boss.x,boss.y+40,BONE,20,380,.7);chips(boss.x,boss.y+40,26,[boss.col,BONE,INK],520);floatText(boss.x,boss.y+150,'AGORA!',C.yellow,34,1.1);addCombo(6);addScore(600)}
 function stunUpdate(dt){if(boss.strain>0&&!(boss.stun>0))boss.strain=Math.max(0,boss.strain-dt*.018);
   if(boss.stun>0){boss.stun-=dt;if(Math.random()<dt*8)spawnMotes(boss.x+rnd(-90,90),boss.y+60,1);if(boss.stun<=0){boss.stun=0;ringFx(boss.x,boss.y+40,boss.col,30,300,.5);A.warn();if(F.state==='play'&&!threads.length)threads.push({gen:director(boss,.7),wait:0})}}}
 /* o corpo inteiro reage: recua com os tiros, desaba quando atordoado */
 function bodyPose(){const st=boss.stun>0?Math.min(1,boss.stun*3,(2.7-boss.stun)*6):0,k=BG.kick,cx=boss.x,cy=boss.y+40;ctx.translate(cx+(st?Math.sin(VT*31)*1.6*st:0),cy-k*.55+st*20);ctx.rotate(st*(.045+Math.sin(VT*2.4)*.025));ctx.scale(1+k*.0016,1-k*.0022-st*.02);ctx.translate(-cx,-cy);return st}
 function drawDizzy(){if(!(boss.stun>0))return;for(let i=0;i<5;i++){const a=VT*3.4+i/5*TAU,x=boss.x+Math.cos(a)*92,y=boss.y-74+Math.sin(a)*20;dGlow(x,y,26,C.yellow,.7);flame(x,y,5,C.yellow,VT+i)}}
+
+/* ---------- ponto fraco: o tiro alinhado passa por cima do corpo e só para nele ---------- */
+function overBody(b){if(!boss||!boss.weak||boss.gone)return false;const w=boss.weak(),dx=w.x-b.x,dy=w.y-b.y,v=b.vx*b.vx+b.vy*b.vy,t=(dx*b.vx+dy*b.vy)/(v||1);return t>0&&dx*dx+dy*dy>w.r*w.r&&Math.hypot(dx-b.vx*t,dy-b.vy*t)<w.r-5}
+function drawWeak(){if(!boss||!boss.weak||boss.gone||F.state!=='play'||P.dead)return;const w=boss.weak(),on=Math.abs(P.x-w.x)<w.r&&P.y>w.y;boss.aim=lerp(boss.aim||0,on?1:0,.18);const k=boss.aim,r=w.r+10-k*7+Math.sin(VT*4)*1.5;
+  ctx.save();ctx.translate(w.x,w.y);ctx.rotate(VT*.35);for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);for(const[c,l]of[[INK,6],[k>.5?C.yellow:BONE,2.2]]){ctx.globalAlpha=.3+.7*k;ctx.strokeStyle=c;ctx.lineWidth=l;ctx.beginPath();ctx.arc(0,0,r,-.32,.32);ctx.stroke()}}ctx.restore()}
+/* ---------- lança: o dedo que descansa carrega a próxima fagulha ---------- */
+function lance(){pb.push({x:P.x,y:P.y-14,vx:0,vy:-1150,dmg:11,ln:1});G.shake=Math.max(G.shake,4);ringFx(P.x,P.y-10,C.yellow,6,50,.25);A.nz(.12,.1,1400)}
+function drawLance(b){dGlow(b.x,b.y,42,C.yellow,.8);for(const[c,w,l]of[[INK,10,40],[C.orange,7,34],[BONE,3.5,24]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(b.x,b.y-l*.6);ctx.lineTo(b.x+w,b.y-l*.05);ctx.lineTo(b.x,b.y+l);ctx.lineTo(b.x-w,b.y-l*.05);ctx.fill()}}
+function drawCharge(){if(P.dead||F.state!=='play'||P.ch<.35)return;const k=(P.ch-.35)/.65,y=P.y-24-Math.sin(VT*6)*1.5;ctx.save();ctx.globalAlpha=k;if(P.ch>=1)dGlow(P.x,y,22,C.yellow,.7);for(const[c,w,l]of[[INK,6.5,13],[P.ch>=1?C.yellow:BONE,3.6,9]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(P.x,y-l*k);ctx.lineTo(P.x+w*k,y);ctx.lineTo(P.x,y+l*.5*k);ctx.lineTo(P.x-w*k,y);ctx.fill()}ctx.restore()}
+/* ---------- caco de máscara: cai quando um selo racha; quem busca recupera um rosto ---------- */
+let SHARD=null;
+function shardUpdate(dt){const s=SHARD;if(!s)return;s.t+=dt;s.y+=62*dt;s.x=clamp(s.x+Math.cos(s.t*1.7)*70*dt,40,W-40);if(Math.random()<dt*9)fx.push({k:0,x:s.x+rnd(-8,8),y:s.y,vx:0,vy:-30,life:.6,max:.6,col:C.cyan,r:2.5});
+  if(!P.dead&&dist(s.x,s.y,P.x,P.y)<36){SHARD=null;const h=P.hp<S.masks;if(h)P.hp++;else gainLight(35);floatText(P.x,P.y-34,h?'+1 MÁSCARA':'+LUZ',h?C.cyan:C.yellow,20,1);ringFx(P.x,P.y,h?C.cyan:C.yellow,10,130,.5);spawnMotes(P.x,P.y,8);A.ready()}else if(s.y>H+30)SHARD=null}
+function drawShard(){const s=SHARD;if(!s)return;dGlow(s.x,s.y,52,C.cyan,.5+.2*Math.sin(VT*5));ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.sin(s.t*2)*.3);ctx.scale(1.15,1.15);maskPath();ctx.fillStyle=INK;ctx.lineWidth=5;ctx.strokeStyle=INK;ctx.stroke();ctx.fillStyle=BONE;ctx.fill();ctx.fillStyle=INK;for(const q of[-1,1]){ctx.beginPath();ctx.moveTo(q*2,-1);ctx.lineTo(q*8,-4);ctx.lineTo(q*7,1);ctx.fill()}ctx.restore()}
 
 /* ---------- vaga-lumes do caminho: o que você junta na travessia vira luz na próxima luta ---------- */
 function fliesUpdate(dt,vel){const f=CR.fl||(CR.fl=[]);CR.fs=(CR.fs||0)-dt;if(CR.st==='walk'&&CR.t<5.2&&CR.fs<=0){CR.fs=.26;f.push({x:W+20,y:rnd(110,450),p:rnd(0,6),t:0})}

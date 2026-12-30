@@ -44,13 +44,14 @@ function drawPortrait(who,x,y,w,h,col,t){
   const g=ctx.createRadialGradient(x+w/2,y+h*.5,4,x+w/2,y+h*.5,w*.75);g.addColorStop(0,hexA(col,.4));g.addColorStop(1,'rgba(15,12,11,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
   ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const tk=D.on&&!D.done&&who;ctx.translate(x+w/2,y+h*.56+Math.sin(t*1.6)*2-(tk?Math.abs(Math.sin(t*15))*4:0));ctx.rotate(Math.sin(t*.9)*.03);{const z=1+Math.sin(t*1.6)*.015+(tk?.02:0);ctx.scale(z,z)}
   if(who==='ORDÁLIO'){
-    for(const q of[-1,1]){ctx.beginPath();ctx.moveTo(q*30,-62);ctx.bezierCurveTo(q*60,-70,q*80,-80,q*84,-96);ctx.bezierCurveTo(q*70,-84,q*52,-66,q*34,-52);ctx.closePath();ctx.fillStyle='#d8c4c0';ctx.fill()}
-    const m=()=>{ctx.beginPath();ctx.moveTo(0,-66);ctx.bezierCurveTo(38,-66,56,-44,52,-18);ctx.bezierCurveTo(48,6,24,22,0,26);ctx.bezierCurveTo(-24,22,-48,6,-52,-18);ctx.bezierCurveTo(-56,-44,-38,-66,0,-66);ctx.closePath()};
-    m();const mg=ctx.createLinearGradient(0,-66,0,26);mg.addColorStop(0,BONE);mg.addColorStop(1,'#cdb98d');ctx.fillStyle=mg;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
-    for(const q of[-1,1]){ctx.beginPath();ctx.moveTo(q*40,-34);ctx.lineTo(q*10,-22);ctx.lineTo(q*14,-8);ctx.lineTo(q*36,-16);ctx.closePath();ctx.fillStyle='#141012';ctx.fill();ctx.globalCompositeOperation='source-over';dGlow(q*24,-18,12,C.orange,.9);ctx.globalCompositeOperation='source-over'}
-    ctx.strokeStyle=C.orange;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,-66);ctx.lineTo(0,-50);ctx.lineTo(9,-38);ctx.stroke();
+    dGlow(0,-10,80,C.orange,.35);ctx.save();ctx.translate(0,-4);ctx.scale(.62,.62);ordHead(t,0);ctx.restore();
   }else if(who==='ALVA'){
-    dGlow(0,-4,80,C.cyan,.35);ctx.save();ctx.translate(0,-10);ctx.scale(.66,.66);ctx.save();ctx.translate(0,58);alvaFur(t);ctx.restore();alvaAnt(t);alvaFace(t,0,(t%4.5)<.15?.3:1);ctx.restore();
+    ctx.globalCompositeOperation='source-over';dGlow(0,-4,70,C.cyan,.35);ctx.globalCompositeOperation='source-over';
+    for(const q of[-1,1]){ctx.beginPath();ctx.moveTo(q*30,-10);ctx.lineTo(q*74,-52);ctx.lineTo(q*70,12);ctx.lineTo(q*30,10);ctx.closePath();ctx.fillStyle=hexA(C.cyan,.14);ctx.fill();ctx.strokeStyle=C.cyan;ctx.lineWidth=1.6;ctx.stroke()}
+    const e=()=>{ctx.beginPath();ctx.moveTo(-40,0);ctx.quadraticCurveTo(0,-60,40,0);ctx.quadraticCurveTo(0,60,-40,0);ctx.closePath()};
+    e();ctx.fillStyle='#111515';ctx.fill();ctx.strokeStyle=C.cyan;ctx.lineWidth=2.4;ctx.stroke();
+    ctx.globalCompositeOperation='source-over';dGlow(-3,0,22,C.red,.7);dGlow(0,0,22,C.green,.7);dGlow(3,0,22,C.blue,.7);ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#0f0c0b';ctx.save();ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);ctx.restore();
   }else if(who==='O REI VAZIO'){
     dGlow(0,-10,80,VIO,.4);ctx.save();ctx.translate(0,-4);ctx.scale(.58,.58);reiHead(t,0,VIO);ctx.restore();
   }else{ // narração: pequena lanterna

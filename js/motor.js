@@ -179,7 +179,7 @@ function drawLasers(){
 }
 
 /* ---------- projéteis do jogador ---------- */
-function newPlayer(){return{x:W/2,y:H*.82,px:W/2,py:H*.82,hp:3,inv:0,en:100,lock:false,idle:0,shootT:0,alt:0,barOn:false,barA:0,bf:0,trail:[],dead:false,t:0,shooting:false,cds:{},parry:0,bl:0,beam:0,offT:1,wasB:false,beat:0}}
+function newPlayer(){return{x:W/2,y:H*.82,px:W/2,py:H*.82,hp:3,inv:0,en:100,lock:false,idle:0,shootT:0,alt:0,barOn:false,barA:0,bf:0,trail:[],dead:false,t:0,shooting:false,cds:{},parry:0,bl:0,beam:0,ch:0,offT:1,wasB:false,beat:0}}
 const actives=()=>G.skills.filter(id=>SK[id]&&SK[id].act);
 const cdOf=id=>P.cds[id]||0;
 function swapActive(){const a=actives();if(a.length<2)return;G.active=a[(a.indexOf(G.active)+1)%a.length];A.pick();floatText(P.x,P.y-26,SK[G.active].n,SK[G.active].col)}
@@ -195,10 +195,10 @@ function updatePlayer(dt,abil){
     if(p.lock&&p.en>=20)p.lock=false;
     const wS=In.l||In.kz,wB=In.r||In.kx;
     if(!p.lock&&p.en>0){
-      if(wS){p.shooting=true;p.en-=S.costS*dt;used=true;p.shootT-=dt;while(p.shootT<=0){fire();p.shootT+=1/S.rate}}
+      if(wS){p.shooting=true;p.en-=S.costS*dt;used=true;if(p.ch>=1)lance();p.ch=0;p.shootT-=dt;while(p.shootT<=0){fire();p.shootT+=1/S.rate}}
       if(wB){p.barOn=true;p.en-=S.costB*dt;used=true}
     }
-    if(!wS)p.shootT=Math.max(0,p.shootT-dt);
+    if(!wS){p.shootT=Math.max(0,p.shootT-dt);const c=p.ch;p.ch=Math.min(1,p.ch+dt/.9);if(c<1&&p.ch>=1)A.tone(660,.09,'triangle',.05)}
     if(p.en<=0){p.en=0;if(!p.lock){p.lock=true;A.lock()}p.shooting=false;p.barOn=false}
   }
   if(used)p.idle=0;else{p.idle+=dt;if(p.idle>S.regenDelay)p.en=Math.min(100,p.en+S.regen*dt)}
@@ -213,13 +213,13 @@ function updatePB(dt,live){
     if(!live)continue;
     let used=false;
     for(const h of haz){if(h.shot&&h.shot(h,b)){used=true;break}}
-    if(!used&&boss){const z=boss.hitTest(b.x,b.y);
+    if(!used&&boss){const z=overBody(b)?0:boss.hitTest(b.x,b.y);
       if(z){const op=boss.stun>0,dm=(z===2?2:1)*(op?1.5:1)*(b.dmg||1)*S.dmg*comboDmg();boss.hp-=dm;boss.flash=.09;used=true;hitBoss(b.x,b.y,z,dm);burst(b.x,b.y,z===2?C.yellow:C.white,z===2?4:2,160,.3,2)}}
-    if(used)pb.splice(i,1)}
+    if(used){if(b.ln){chips(b.x,b.y,10,[boss?boss.col:BONE,BONE,C.yellow],420);ringFx(b.x,b.y,C.yellow,8,90,.35);G.hitstop=Math.max(G.hitstop||0,.035);G.shake=Math.max(G.shake,7)}pb.splice(i,1)}}
 }
 function drawPB(){
   ctx.globalCompositeOperation='source-over';
-  for(const b of pb){if(b.rf){dGlow(b.x,b.y,14,C.pink,.9);ctx.fillStyle='#f1e6cd';ctx.beginPath();ctx.arc(b.x,b.y,3,0,TAU);ctx.fill()}else{dGlow(b.x,b.y,11,C.cyan,.9);ctx.fillStyle='#f1e6cd';ctx.fillRect(b.x-1.6,b.y-9,3.2,16)}}
+  for(const b of pb){if(b.ln)drawLance(b);else if(b.rf){dGlow(b.x,b.y,14,C.pink,.9);ctx.fillStyle='#f1e6cd';ctx.beginPath();ctx.arc(b.x,b.y,3,0,TAU);ctx.fill()}else{dGlow(b.x,b.y,11,C.cyan,.9);ctx.fillStyle='#f1e6cd';ctx.fillRect(b.x-1.6,b.y-9,3.2,16)}}
   ctx.globalCompositeOperation='source-over';
 }
 function hurt(){

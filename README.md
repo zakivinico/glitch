@@ -36,7 +36,10 @@ Depois abra <http://localhost:8123>. Pelo menu do navegador dá para instalar co
 ## A luta
 
 - Acertos e raspões fecham um **anel de luz** em volta da faísca. Cheio, ele vira o clarão: limpa a tela e atravessa o guardião.
-- Golpes no ponto fraco cansam o guardião. Quando o fio amarelo sob a vida dele se completa, ele **abre a guarda** por alguns segundos.
+- Todo guardião tem um **ponto fraco**, marcado por uma mira que acende quando você se alinha: ali o tiro vale o dobro.
+- Descanse o dedo por um instante e a próxima fagulha sai como **lança**.
+- Quando um selo racha, cai um **caco de máscara**. Quem busca recupera um rosto.
+- Golpes no ponto fraco cansam o guardião mais depressa. Quando o fio amarelo sob a vida dele se completa, ele **abre a guarda** por alguns segundos.
 - Erguer o escudo no último instante devolve o golpe.
 - Os vaga-lumes que você junta no caminho viram luz para a luta seguinte.
 

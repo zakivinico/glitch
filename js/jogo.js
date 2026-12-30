@@ -74,7 +74,7 @@ function askNew(){const x=W/2-250;menu([{x,y:380,w:500,h:54,label:'APAGAR E RECO
 function resetFight(){
   eb.length=0;pb.length=0;lasers.length=0;haz.length=0;fx.length=0;floats.length=0;threads.length=0;bubbles.length=0;
   boss=MK[G.bi]();boss.max=Math.round(boss.max*S.bossHp);boss.hp=boss.max;boss.climax=false;
-  P.hp=S.masks;P.en=100;P.lock=false;P.inv=1;P.dead=false;P.barA=0;P.cds={};P.parry=0;P.beam=0;P.bl=G.gift||0;boss.stun=0;boss.strain=0;boss.tough=.2;BG.kick=0;motes.length=0;ACC.v=0;G.score=G.scoreBase;G.combo=G.comboT=0;G.fs={hits:0,graze:0,perf:0,tier:1,t:0};boss.lag=0;G.slow=0;Mus.energy=0;
+  P.hp=S.masks;P.en=100;P.lock=false;P.inv=1;P.dead=false;P.barA=0;P.cds={};P.parry=0;P.beam=0;P.bl=G.gift||0;boss.stun=0;boss.strain=0;boss.tough=.24;SHARD=null;P.ch=0;BG.kick=0;motes.length=0;ACC.v=0;G.score=G.scoreBase;G.combo=G.comboT=0;G.fs={hits:0,graze:0,perf:0,tier:1,t:0};boss.lag=0;G.slow=0;Mus.energy=0;
   F.t=0;F.retry=false;F.said=false;F.boomed=false;F.slam=false;F.outcome='kill';
 }
 function startBoss(i){
@@ -95,7 +95,7 @@ function stepThreads(dt){
   for(let i=threads.length-1;i>=0;i--){const th=threads[i];th.wait-=dt;let g=0;
     while(th.wait<=0&&g++<60){const r=th.gen.next();if(r.done){threads.splice(i,1);break}th.wait+=r.value}}
 }
-function enterPhase(p){boss.stun=0;boss.strain=0;P.beam=0;
+function enterPhase(p){boss.stun=0;boss.strain=0;P.beam=0;SHARD={x:boss.x,y:boss.y+70,t:0};
   clearAll(true);threads.length=0;G.flash=.9;G.flashCol='#f1e6cd';G.shake=22;G.glitch=.8;G.slowmo=.7;G.zoom=1.6;A.phase();A.boom();spawnMotes(boss.x,boss.y+60,20);addScore(1000);if(boss.id<2||p<2)floatText(W/2,H/2-30,'O SELO RACHA',boss.col,30,1.5);Mus.energy=p;
   ringFx(boss.x,boss.y,boss.col,30,420,.8);if(boss.onPhase)boss.onPhase(p);bubble(boss.quips[p-1]);
   if(boss.id===2&&p===2)Music.play('b3b');
@@ -107,7 +107,7 @@ function playerDie(){
   G.shake=24;G.glitch=1;clearAll(true);threads.length=0;pb.length=0;bubbles.length=0;
 }
 function bossWin(o){
-  F.state='win';F.t=0;F.outcome=o;boss.stun=0;P.beam=0;G.gift=0;G.outcomes[boss.id]=o;G.frags[boss.id]=true;checkpoint(boss.id===2?'final':'s'+boss.id);clearAll(true);threads.length=0;bubbles.length=0;
+  F.state='win';F.t=0;F.outcome=o;boss.stun=0;P.beam=0;SHARD=null;G.gift=0;G.outcomes[boss.id]=o;G.frags[boss.id]=true;checkpoint(boss.id===2?'final':'s'+boss.id);clearAll(true);threads.length=0;bubbles.length=0;
   G.slowmo=1;G.zoom=2;spawnMotes(boss.x,boss.y+60,40);addScore(2500);closeFight();Music.play(null);Music.sting('victory');A.win();G.flash=.6;G.flashCol=o==='devour'?C.orange:o==='mercy'?C.cyan:'#f1e6cd';
   F.boomed=false;F.said=false;if(o==='mercy')P.hp=Math.min(S.masks,P.hp+1);if(o==='devour')P.en=100;
 }
@@ -148,12 +148,13 @@ function afterSkill(){goStage(['t0','d','b2'][G.skillBoss])}
 function tutLines(){const m=tutMouse();if(!TOUCH)return m;
   Object.assign(m[0],{t:'*Arraste o dedo.* Você é esta luzinha. Ela vai aonde você for.',icon:null});
   Object.assign(m[1],{t:'O botão *FOGO* atira fagulhas. O botão *ESCUDO* põe a mão em volta da chama: o escudo engole o que vier.',icon:null});
-  Object.assign(m[5],{t:m[5].t.replace('na tecla *E*','no botão *CLARÃO*')});return m}
+  Object.assign(m[6],{t:m[6].t.replace('na tecla *E*','no botão *CLARÃO*')});return m}
 function tutMouse(){return[
   {t:'*Mova o mouse.* Você é esta luzinha. Ela vai aonde você for.',free:true,icon:'move'},
   {t:'Botão *ESQUERDO* atira fagulhas. Botão *DIREITO* põe a mão em volta da chama: o escudo engole o que vier.',free:true,icon:'mouse'},
-  {t:'As duas coisas gastam *ALMA*. Ela volta quando você descansa, e volta mais depressa se você passar *raspando no perigo*.',free:true,icon:'bar'},
+  {t:'As duas coisas gastam *ALMA*. Ela volta quando você descansa. E quem descansa um instante solta a próxima fagulha como *lança*.',free:true,icon:'bar'},
   {t:'Erga o escudo no *último instante*, e o golpe volta para quem mandou.',free:true},
+  {t:'Todo guardião tem um *ponto fraco*, onde o fogo mora. Alinhe-se com ele: ali cada tiro vale o dobro.',free:true},
   {t:`Você tem *${S.masks} MÁSCARAS*. Cada pancada parte uma. Sem rosto, você acorda de novo no começo da luta.`,free:true,icon:'masks'},
   {t:'Cada acerto e cada raspão juntam *luz* em volta de você. Quando o anel fechar, solte tudo na tecla *E*.',free:true,icon:'ring'},
   {t:'Agora silêncio. *Alguém enferrujado se mexeu.*',acc:C.orange}]}
@@ -189,7 +190,7 @@ function fightUpdate(dt){
   if(st==='enter'){updatePlayer(dt,true);updatePB(dt,false);if(!F.slam&&F.t>.12){F.slam=true;G.zoom=1.4;G.shake=14;A.boom()}if(F.t>1.9){F.state='play';F.t=0;startDirector()}return}
   if(st==='play'){
     G.time+=dt;G.fs.t+=dt;updateFeel(dt);for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt);const de=G.slow>0?dt*.45:dt;G.slow=Math.max(0,G.slow-dt);
-    if(In.swap)swapActive();if(In.key&&G.active)useActive();if(In.burst)clarao();stunUpdate(dt);beamUpdate(dt);
+    if(In.swap)swapActive();if(In.key&&G.active)useActive();if(In.burst)clarao();stunUpdate(dt);beamUpdate(dt);shardUpdate(dt);
     stepThreads(de);updatePlayer(dt,true);updatePB(dt,true);updateEB(de,true);updateLasers(de,true);updateHaz(de,true);
     if(F.state!=='play')return;
     const r=boss.hp/boss.max,ph=r<=boss.phaseAt[1]?2:r<=boss.phaseAt[0]?1:0;
@@ -249,7 +250,7 @@ function drawScene(){
     const tt=G.fallT;titleIn('O PRIMEIRO SELO ACORDOU',W/2,H/2-100,36,C.orange,tt-.5);
     drawFx();drawPlayer()}
   else if(s==='fight'){
-    drawBg(boss.theme);dusk(F.state==='dlg'?.3:.46);drawBossTwos();drawHaz();drawLasers();drawEB();drawPB();drawBeam();drawMotes2();drawFx();drawPlayer();
+    drawBg(boss.theme);dusk(F.state==='dlg'?.3:.46);drawBossTwos();drawWeak();drawHaz();drawLasers();drawEB();drawShard();drawPB();drawBeam();drawCharge();drawMotes2();drawFx();drawPlayer();
     bloom(G.bi===2?.17:.26);
     if(F.state==='play'&&P.hp===1&&S.masks>1){const a=(.16+.3*(P.pulse||0))*(CFG.red?.4:1),g=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.85);g.addColorStop(0,'rgba(181,48,40,0)');g.addColorStop(1,`rgba(181,48,40,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
     if(F.state!=='dlg'&&F.state!=='choice')drawHUD(!(F.state==='win'&&F.said));drawBubbles();
