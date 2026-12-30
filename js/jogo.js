@@ -2,9 +2,9 @@
 /* GLITCH — cenas e laço principal */
 const PRO=[
   {art:'lumen',title:'CANDÚRNIA',tcol:'#eec463',text:'Em Candúrnia, cada pessoa tinha uma lanterna com o próprio nome gravado. Quando alguém morria, a família a mantinha acesa. *Ninguém ali era esquecido.*'},
-  {art:'glitch',acc:C.pink,text:'Numa noite de outono, o rei Ermengar cantava para a filha dormir. Bateram à porta, e ele parou *uma nota antes do fim*. No mesmo instante, o céu trincou.'},
+  {art:'glitch',acc:C.pink,dur:8.5,text:'Numa noite de outono, o rei Ermengar cantava para a filha dormir. Bateram à porta, e ele parou *uma nota antes do fim*. No mesmo instante, o céu trincou.'},
   {art:'hollow',acc:C.orange,text:'A nota que faltou começou a se repetir. Chamaram aquilo de *a Teima*. Quem a ouvia ficava preso no que estava fazendo: a padeira varreu a mesma calçada por trezentos anos.'},
-  {art:'gate',acc:C.orange,text:'Ermengar prendeu a Teima no próprio corpo e se trancou atrás de *três selos*, com um guardião em cada um. À filha, disse apenas *já volto*.'},
+  {art:'gate',acc:C.orange,dur:9,text:'Ermengar prendeu a Teima no próprio corpo e se trancou atrás de *três selos*, com um guardião em cada um. À filha, disse apenas *já volto*.'},
   {art:'eco',text:'Trezentos anos depois, uma lanterna velha caiu no trigal, do lado de fora dos muros. O vidro quebrou. *A chama não se apagou.*'}
 ];
 let E={st:'epi',t:0};
@@ -75,6 +75,7 @@ function resetFight(){
   F.t=0;F.retry=false;F.said=false;F.boomed=false;F.slam=false;F.outcome='kill';
 }
 function startBoss(i){
+  if(!G.talked&&c3Chefe('b'+i,()=>startBoss(i))){Music.play('title');return} // a apresentação, só na primeira vez
   G.bi=i;G.scene='fight';resetFight();menu([]);warm();
   if(G.talked){F.state='enter';F.retry=true;Music.play(boss.music);return}
   F.state='dlg';Music.play('title');

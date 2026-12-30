@@ -1,9 +1,9 @@
 'use strict';
-/* GLITCH — relíquias: o que cada guardião guardava. Objetos 3D para virar na mão; o que importa está escrito atrás */
+/* GLITCH — relíquias: o que cada guardião guardava. Objetos 3D para virar na mão; ao virar, um plano curto mostra o que ele fazia (js/cenas3d.js) */
 const RELIQ=[
-  {n:'A CHAVE DO PORTÃO',c:C.orange,a:'Bragamonte a usava no pescoço, por dentro da armadura, *onde ninguém pudesse ver*.',ins:['ABRE','POR DENTRO'],b:'Ele podia ter aberto naquela noite, ou em qualquer outra. *Ele sempre soube disso.*',py:-14,pz:15,fs:21},
-  {n:'A LANTERNA VIGIADA',c:C.cyan,a:'Ozminda olhou para ela por trezentos anos. Nunca pôde ler *o que estava escrito atrás*.',ins:['AVELIM','6 ANOS','DEIXAR ACESA'],b:'O rei não contou a ela o que vigiava. Não era relíquia da cidade. Era *a luz do quarto da filha*.',py:0,pz:73,fs:17},
-  {n:'A CAIXA DO REI',c:'#a984a6',a:'Uma caixa de música, escondida sob o manto. Ela toca a canção inteira, *menos a última nota*.',ins:['PAREI AQUI.','CANTE O RESTO.'],b:'A letra é de Ermengar. Ele sabia como acabar com a Teima. *Só não conseguia fazer isso sozinho.*',py:44,pz:91,fs:23}];
+  {n:'A CHAVE DO PORTÃO',c:C.orange,a:'Bragamonte a usava no pescoço, por dentro da armadura, *onde ninguém pudesse ver*.',ins:[],plano:['pChave',6.2],b:'*Ele sempre soube disso.*',py:-14,pz:15,fs:21},
+  {n:'A LANTERNA VIGIADA',c:C.cyan,a:'Ozminda olhou para ela por trezentos anos. Nunca pôde ler *o que estava escrito atrás*.',ins:['AVELIM','6 ANOS','DEIXAR ACESA'],plano:['pVela',5.6],b:'O rei não contou a ela *o que vigiava*.',py:0,pz:73,fs:17},
+  {n:'A CAIXA DO REI',c:'#a984a6',a:'Uma caixa de música, *escondida sob o manto*.',ins:['PAREI AQUI.','CANTE O RESTO.'],plano:['pCaixa',5.6],b:'A letra é de Ermengar. Ele sabia como acabar com a Teima. *Só não conseguia fazer isso sozinho.*',py:44,pz:91,fs:23}];
 const REL3=[()=>{const o='#b8863a',l=[];for(let i=0;i<10;i++){const a=i/10*TAU;l.push(...poe([bloco(46,18,20,0,0,0,o)],Math.cos(a)*62,-128+Math.sin(a)*62,0,1,0,0,a+Math.PI/2))}
     l.push(bloco(24,190,20,0,60,0,o),bloco(172,66,24,0,-14,0,'#8a5a34'),bloco(54,18,16,38,136,0,o),bloco(40,18,16,31,108,0,o),bloco(34,14,26,0,34,0,'#8a5a34'),bloco(20,20,28,0,-190,0,'#8a5a34'));return l},
   ()=>{const l=[torno(4,108,108,16,0,116,0,'#8a5a34'),bloco(96,176,96,0,8,0,'#f0b84a',{e:1.12}),torno(4,112,112,14,0,-82,0,'#8a5a34'),torno(4,104,22,56,0,-96,0,'#94512c'),bloco(112,86,10,0,0,66,'#6b4a2e'),bloco(112,86,10,0,0,-66,'#6b4a2e')];for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])l.push(bloco(12,184,12,a*62,8,b*62,'#6b4a2e'));for(let i=0;i<6;i++){const a=Math.PI+(i+.5)/6*Math.PI;l.push(...poe([bloco(24,8,10,0,0,0,'#b8863a')],Math.cos(a)*36,-152+Math.sin(a)*36,0,1,0,0,a+Math.PI/2))}return l},
@@ -15,7 +15,8 @@ function startRelic(i,cb){G.scene='relic';menu([]);clearIn();RL={i,t:0,ry:0,rx:0
 function relicUpdate(dt){RL.t+=dt;updatePlayer(dt,false);updateFx(dt);const k=1-Math.exp(-7*dt);RL.ry=lerp(RL.ry,(P.x/W-.5)*7.6,k);RL.rx=lerp(RL.rx,(P.y/H-.5)*-.8,k);
   const c=Math.cos(RL.ry);if(RL.t>.6)RL.f=c<-.82?RL.f+dt:Math.max(0,RL.f-dt);
   if(!RL.ok&&RL.f>.45){RL.ok=true;RL.ft=RL.t;const q=RELIQ[RL.i];A.pick();G.shake=5;G.flash=.25;G.flashCol=q.c;ringFx(W/2,270,q.c,40,360,.8);burst(W/2,270,q.c,30,340,1,4);[0,1,2].slice(0,RL.i+1).forEach(n=>A.ctx&&A.tone(392*Math.pow(2,NOTAS[n]/12),.7,'triangle',.09,A.ctx.currentTime+.15+n*.22));
-    menu([{x:W/2-130,y:566,w:260,h:46,label:'GUARDAR',fs:20,col:q.c,cb:()=>{menu([]);RL.cb()}}])}
+    /* o que importa é mostrado; depois o objeto volta para a mão */
+    c3Plano(q.plano[0],'',q.plano[1],()=>{RL.ft=RL.t;menu([{x:W/2-130,y:566,w:260,h:46,label:'GUARDAR',fs:20,col:q.c,cb:()=>{menu([]);RL.cb()}}])});return}
   if(In.skip&&RL.t>.3){menu([]);RL.cb();return}
   updateMenu(dt)}
 function drawRelic(){const q=RELIQ[RL.i],t=RL.t,e=Ez.back(clamp(t/.8,0,1));ctx.fillStyle='#151213';cheia();wheel('wrel',W/2-PLX.x*20,270,BG.a*1.4,x=>rays(x,0,0,190,800,76,'#4a3b34',.6,44));dGlow(W/2,270,330,q.c,.3+.05*Math.sin(t*2));wind('papel',['#4a3324','#5e4028','#3a2c26'],.45,.6);

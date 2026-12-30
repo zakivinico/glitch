@@ -15,7 +15,7 @@ const MIR=[
 const GX=c=>192+c*72,GY=r=>150+r*66;
 let CR={i:0,st:'walk',t:0};
 function startCross(i){G.scene='cross';menu([]);Music.play('calm');CR={i,st:'walk',t:0,rt:0,n:0,err:0,seq:[],pos:0,lit:[0,0,0,0,0],mine:0,lv:0,m:[],note:0,hint:0,rot:0};
-  crSay(i?'A escada do rei desce por dentro da rocha. Alguém numerou os degraus a giz, com letra de criança. *Os números continuam com letra de adulta.*':'A rua das lanternas leva ao salão de Ozminda. As pessoas continuam nela, *cada uma no que estava fazendo*.')}
+  crSay(i?'A escada do rei desce por dentro da rocha. Alguém numerou os degraus a giz, com letra de criança. *Os números continuam com letra de adulta.*':'A rua das lanternas leva ao salão de *Ozminda*.')}
 function crSay(s){CR.txt=parseAcc(s);CR.lines=null;CR.tt=0}
 const crRead=()=>CR.tt*42>=CR.txt.length;
 function crossEnd(skip){if(CR.over)return;CR.over=true;if(!skip){G.score+=CR.err?1500:2500;G.scoreBase=G.score}goStage(CR.i?'s2':'b1')}
@@ -33,11 +33,11 @@ function mirTrace(){const L=MIR[CR.lv];let c=-1,r=L.src,dx=1,dy=0,n=0;const p=[[
   CR.path=p;CR.can=lit;CR.open=c>8&&r===L.door;return CR.open&&lit.size===L.c.length}
 function mirTurn(i){if(CR.st!=='mir')return;const m=CR.m[i];m.v=1-m.v;CR.rot++;A.tone(300+m.r*60,.12,'triangle',.07);ringFx(GX(m.c),GY(m.r),C.cyan,10,46,.3);
   if(mirTrace()){CR.st='door';CR.rt=0;CR.lv++;A.win();G.flash=.25;G.flashCol=C.yellow;const x=GX(9)-10,y=GY(MIR[CR.lv-1].door);burst(x,y,C.yellow,40,320,1,4);ringFx(x,y,C.yellow,20,240,.8);
-    crSay(CR.lv>1?'Na última porta, marcas de mãos pequenas na altura da maçaneta. *Está trancada por dentro.*':'Na parede, a letra do rei: *Bragamonte fecha. Ozminda vigia. Eu desço. Ninguém conta à menina.*')}}
+    if(CR.lv>1)CR.ver=.9;else crSay('Na parede, a letra do rei: *Bragamonte fecha. Ozminda vigia. Eu desço. Ninguém conta à menina.*')}}
 function crossUpdate(dt){
   CR.t+=dt;CR.rt+=dt;CR.tt+=dt;parUpdate(dt);fliesUpdate(dt,Math.abs(crVel())*3);updatePlayer(dt,false);updateFx(dt);if(CR.over)return;
   if(In.skip){crossEnd(true);return}
-  const go=(In.click||In.key);
+  const go=(In.click||In.key);if(CR.ver&&(CR.ver-=dt)<=0){CR.ver=0;c3Plano('pTranca','',5.4,()=>{if(C3.sem)return;crossEnd()});return} // a última porta: as mãos de um lado, a tranca do outro
   if(CR.st==='walk'){const d=6.4;if(!CR.i){const pos=crPos();for(let k=0;k<9;k++){const x=500+k*330-pos;if(x<P.x&&!(CR.wl||(CR.wl=[]))[k]){CR.wl[k]=G.t;if(x>-40)A.mote(k)}}}
     if(go&&CR.t>.5){if(!crRead())CR.tt=99;else CR.t=Math.max(CR.t,d)}
     if(CR.t>=d){if(CR.i){crSay('Nos patamares há cacos dos vitrais de Ozminda. *Gire os espelhos* e leve a luz até a porta, passando pelas velas.');mirLoad()}else{crSay('Cada lanterna guarda um nome. *Escute a ordem* em que elas se acendem e toque nelas na mesma ordem.');lampRound()}}

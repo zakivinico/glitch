@@ -65,7 +65,8 @@ function g2Limpa(){G2.tiros.length=G2.meus.length=G2.ini.length=G2.perigos.lengt
 function g2NovoSinal(){return{x:480,y:540,px:480,py:540,hp:g2K().vida,inv:1.2,pol:0,fio:null,imp:0,cd:0,tiro:0,carga:100,rastro:[]}}
 function g2Etapa(i,onda=0){
   if(i>=G2E.length){g2Fim();return}
-  const E_=G2E[i];G2.etapa=i;g2Limpa();G2.fios=E_.fios;G2.p=g2NovoSinal();G2.alvo={x:480,y:540};G2.tela='jogo';G2.onda=onda;G2.t=0;G2.licao=null;fx.length=floats.length=0;g2Bts([]);g2Salvar();g2Musica(E_.mus);
+  const E_=G2E[i];G2.etapa=i;if(E_.chefe&&c3Chefe('g2-'+E_.chefe,()=>{G.scene='glitch2';g2Etapa(i,onda)})){g2Salvar();return} // a apresentação, só na primeira vez
+  g2Limpa();G2.fios=E_.fios;G2.p=g2NovoSinal();G2.alvo={x:480,y:540};G2.tela='jogo';G2.onda=onda;G2.t=0;G2.licao=null;fx.length=floats.length=0;g2Bts([]);g2Salvar();g2Musica(E_.mus);
   if(E_.chefe){const c=G2CH[E_.chefe],hp=Math.round(E_.hp*g2K().hp);G2.chefe={c:E_.chefe,...c,x:480,y:-160,yb:c.y,hp,max:hp,fase:0,cor:1,t:0,entra:2.4,flash:0,quebra:0,fala:0,fecha:0};g2Aviso(c.nome+'  ·  '+c.sub,3)}
   else{g2Aviso(E_.n,3);if(E_.licao&&!onda)G2.licao={k:E_.licao,passo:0,t:0,ok:0};else g2Onda()}}
 function g2Aviso(s,t=2.4){G2.aviso=s;G2.avisoT=t}

@@ -181,14 +181,17 @@ const LORE=[
    devour:[{t:'Você ainda pode largar. Eu também podia.'},{n:1,t:'A coroa fecha na sua medida. Você tomou o *SELO DO TRONO*.'}],
    hints:['Quebre as máscaras que caem: elas soltam centelhas e abrem o caminho dos tiros.','Das colunas de lanças, duas ficam mansas. Vá para o tracejado claro.','Os anéis voltam. Fique perto do meio quando eles mudarem de cor.','A esfera com dentes atravessa o escudo. Mantenha distância até ela estourar.']}
 ];
-const POST={0:{kill:'A armadura cai de joelhos. Dentro dela só há uma lâmpada acesa e *quarenta e dois riscos*, feitos com a unha.',mercy:'Bragamonte atravessa o portão sem olhar para trás. No trigal, ele se abaixa e começa a procurar.',devour:'A lâmpada passa para o seu peito. Agora você também ouve *alguém batendo*, bem baixo.'},
-  1:{kill:'Os vitrais caem todos de uma vez. Ozminda não se protege. Só vira o rosto para onde antes estava a luz.',mercy:'Ozminda dorme no salão escuro. Pela primeira vez, a cidade tem *uma noite de verdade*.',devour:'Sem a lanterna, o salão some. Você brilha mais do que antes e *já não vê o próprio rastro*.'},
+const POST={0:{kill:'Dentro da armadura só há uma lâmpada acesa e *quarenta e dois riscos*, feitos com a unha.',mercy:'Bragamonte atravessa o portão sem olhar para trás. No trigal, ele se abaixa e começa a procurar.',devour:'A lâmpada passa para o seu peito. Agora você também ouve *alguém batendo*, bem baixo.'},
+  1:{kill:'Ozminda não se protege. Só vira o rosto para onde antes estava a luz.',mercy:'Ozminda dorme no salão escuro. Pela primeira vez, a cidade tem *uma noite de verdade*.',devour:'Sem a lanterna, o salão some. Você brilha mais do que antes e *já não vê o próprio rastro*.'},
   2:'O manto fica no trono. Do outro lado da parede, alguém repete, baixinho, *o começo de uma canção*.'};
+/* o que a apresentação em 3D já mostrou não se repete na conversa: 0 = sai, texto = versão curta. Quem pulou a cena ouve tudo */
+const JA_VISTO=[{0:0,1:0,3:0,4:0},{0:0,1:0,3:0,4:'O rei não mentiu. Disse que eu perderia a vista. Eu perguntei em quanto tempo.'},{0:0,1:0,3:'Contam que me sacrifiquei.',4:0}];
 function buildIntro(i){
   const b=boss,L=LORE[i],sp0=b.intro.find(x=>x.w),arr=b.intro.slice();
   arr.splice(L.soulAt,0,{w:b.name,c:b.col,p:sp0.p,t:L.soul[G.soul.type]});
   arr.push({w:'',c:'#5f8a9c',t:'Como você responde?',ch:L.choice.map(o=>({t:o.t,k:o.k,r:{w:b.name,c:b.col,p:sp0.p,t:o.r}}))});
-  return arr;
+  if(C3.inteira!=='b'+i)return arr;C3.inteira=null;
+  return arr.flatMap(l=>{const c=JA_VISTO[i][b.intro.indexOf(l)];return c===undefined?[l]:c?[{...l,t:c}]:[]});
 }
 function outcomeLines(i,k){
   const b=boss,L=LORE[i],sp0=b.intro.find(x=>x.w);

@@ -5,8 +5,8 @@ const MEMS=[
   {z:0,x:560,y:330,n:'O POÇO',k:'poco',t:'As cordas cavaram sulcos na borda. Quem ficou do lado de fora *viveu em volta deste poço por algum tempo*.'},
   {z:0,x:470,y:800,n:'A SANFONA',k:'sanfona',t:'A sanfona de Tolmério. A última tecla está gasta: ele tentou achar *a nota que faltava* até o fim.'},
   {z:1,x:-560,y:1330,n:'TRIGÚRCIA',k:'zefa',t:'A vassoura gastou a pedra da calçada. Nas costas da mão dela, um recado a carvão: *tirar o pão às seis*.'},
-  {z:1,x:590,y:1560,n:'O SINO DE BADALÉM',k:'sino',t:'Badalém amarrou o badalo com o próprio cinto. Achou que, *sem sino, ninguém mais ouviria*. Já era tarde.'},
-  {z:1,x:-480,y:1890,n:'QUIRIANA',k:'dora',t:'Sete galinhas à frente dela e uma atrás. Quiriana sente que falta alguma coisa na conta *e não consegue se virar*.'},
+  {z:1,x:590,y:1560,n:'O SINO DE BADALÉM',k:'sino',t:'Badalém achou que, *sem sino, ninguém mais ouviria*. Já era tarde.'},
+  {z:1,x:-480,y:1890,n:'QUIRIANA',k:'dora',t:'Quiriana sente que falta alguma coisa na conta *e não consegue se virar*.'},
   {z:2,x:540,y:2380,n:'A MESA POSTA',k:'mesa',t:'A mesa do rei, posta para dois. O prato pequeno foi usado e lavado muitas vezes. *O grande tem pó.*'},
   {z:2,x:-560,y:2600,n:'O QUARTO DO JARDIM',k:'cama',t:'Avelim mudou a cama para cá quando cresceu. Daqui se vê o portão. *Ela dormia virada para ele.*'},
   {z:2,x:480,y:2850,n:'OS RISCOS',k:'giz',t:'Um risco de giz para cada noite. No começo há desenhos ao lado. Depois, só datas. No fim: *não estou mais zangada, pai*.'}];

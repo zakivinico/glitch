@@ -1,4 +1,5 @@
 /* Robô de teste: joga jornadas completas pelos menus reais. Carregue o jogo com #teste. */
+C3.sem=true; // os testes que vão direto à luta não passam pelas apresentações; T_.run e a parte 'cenas' ligam de volta
 window.T_={
   log:[],
   clickMenu(i){const g=__g,m=g.UI.items[i];if(!m)throw Error('menu vazio em '+g.G.scene+'/'+g.F.state);g.UI.t=1;g.In.mx=m.x+m.w/2;g.In.my=m.y+m.h/2;g.In.click=true;g.step(1)},
@@ -29,7 +30,7 @@ window.T_={
       if(g.G.paused)g.setPaused(false);
       seen.add(s==='fight'?s+g.G.bi+':'+f:s);
       if(s==='title')this.clickMenu(0);
-      else if(s==='cut'){g.In.click=n%30===0;g.step(1)}
+      else if(s==='cut'){if(CUT.pula)seen.add('cut:'+(CUT.slides[0].p?CUT.slides[0].art+(CUT.slides[0].p.q||''):CUT.slides[0].art));g.In.click=n%30===0&&!(o.cenas&&CUT.pula);g.step(1)}
       else if(s==='test')this.clickMenu(D===2?0:g.TS().i===4?(o.diff??1):(o.quiz??1));
       else if(s==='cross'){const c=g.CR();if(o.pula){g.In.skip=true;g.step(1)}
         else if(c.st==='echo'){const k=c.seq[c.pos];if(n%12===0){g.In.mx=g.LX(k);g.In.my=g.LY(k);g.In.click=true}g.step(1)}
@@ -55,5 +56,6 @@ window.T_={
       else{g.In.click=(s==='intro'||(s==='fight'&&f==='win'))&&n%8===0;g.In.l=g.In.r=false;g.step(1)}
       if(n%25===0){g.render();frames++}
     }return{erro:'limite',n,mortes:g.G.deaths,en:Math.round(g.P.en),lock:g.P.lock,fios:g.threads.length,rest:this.rest,bossx:Math.round(g.boss?.x),px:Math.round(g.P.x),py:Math.round(g.P.y),eb:g.eb.length,combo:Math.round(g.G.combo),skills:g.G.skills.join(),alma:g.G.soul.type,cena:g.G.scene,estado:g.F.state,hp:g.boss&&g.boss.hp}},
-  run(o){localStorage.removeItem('glitch_save');__g.toTitle();try{return this.play({max:120000,...o})}catch(e){return{EXCECAO:e.message,pilha:(e.stack||'').split('\n').slice(0,4).join(' | '),cena:__g.G.scene,estado:__g.F.state}}}
+  /* cenas: passa pelas apresentações e pelos planos curtos, inteiros */
+  run(o){localStorage.removeItem('glitch_save');__g.toTitle();C3.sem=!o.cenas;if(o.cenas)SAGA.marca.chefes={};try{return this.play({max:120000,...o})}catch(e){return{EXCECAO:e.message,pilha:(e.stack||'').split('\n').slice(0,4).join(' | '),cena:__g.G.scene,estado:__g.F.state}}}
 };
