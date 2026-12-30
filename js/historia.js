@@ -5,8 +5,16 @@ const BN=['BRAGAMONTE','OZMINDA','ERMENGAR'];
 /* ---------- menus clicáveis (a partícula é o cursor) ---------- */
 const UI={items:[],hover:-1,t:0},OV={items:[],hover:-1,t:0,kind:''};
 function menu(items){UI.items=items||[];UI.hover=-1;UI.t=0}
+/* no celular, cada item ganha pelo menos 44 px de dedo; a coluna se abre em volta do mesmo centro */
+function cabe(it){const h=MINF*44/12;if(it.cabe===h)return;it.cabe=h;
+  for(const m of it){if(m.y0==null){m.y0=m.y;m.h0=m.h}m.y=m.y0;m.h=m.h0}
+  if(!h||!it.length)return;
+  const col=it.every((m,i)=>!i||m.y>it[i-1].y),c=it.map(m=>m.y+m.h/2),n=c.slice();for(const m of it)m.h=Math.max(m.h,h);
+  if(col)for(let i=1;i<n.length;i++)n[i]=n[i-1]+Math.max(c[i]-c[i-1],(it[i].h+it[i-1].h)/2+2);
+  let d=n.reduce((s,v,i)=>s+v-c[i],0)/n.length;const lo=n[0]-it[0].h/2-d,hi=n[n.length-1]+it[it.length-1].h/2-d;d+=lo<4?lo-4:hi>H-4?hi-H+4:0;
+  it.forEach((m,i)=>m.y=n[i]-d-m.h/2)}
 function updateMenu(dt,UI_=UI){
-  if(!UI_.items.length)return;UI_.t+=dt;UI_.hover=-1;
+  if(!UI_.items.length)return;cabe(UI_.items);UI_.t+=dt;UI_.hover=-1;
   const was=UI_.was;UI_.items.forEach((m,i)=>{if(!m.locked&&In.mx>=m.x&&In.mx<=m.x+m.w&&In.my>=m.y&&In.my<=m.y+m.h)UI_.hover=i});
   if(UI_.hover!==was&&UI_.hover>=0&&UI_.t>.05)A.tick();UI_.was=UI_.hover;UI_.items.forEach((m,i)=>m.hq=lerp(m.hq||0,i===UI_.hover?1:0,1-Math.exp(-15*dt)));
   let sel=-1;
@@ -16,13 +24,15 @@ function updateMenu(dt,UI_=UI){
 }
 /* itens são palavras no escuro; sob o cursor, uma tira de papel corre por baixo e a palavra vira tinta */
 function drawMenu(UI_=UI){
+  if(UI_===UI&&(OV.kind||G.credOpen))return; // nada do menu de baixo aparece atrás do que está por cima
+  cabe(UI_.items);
   UI_.items.forEach((m,i)=>{
     const hv=i===UI_.hover,q=clamp((UI_.t-i*.07)/.42,0,1);if(q<=0)return;const e=Ez.out(q);
     if(m.draw){ctx.save();if(!m.still)ctx.translate(0,(1-Ez.back(q))*(m.h>200?H-m.y:26));m.draw(m,hv,i);ctx.restore();return}
-    const h=m.hq||0,mid=!m.left&&m.w<=440,col=m.locked?'#8b7d6c':BONE,cy=m.y+m.h/2,fs=m.fs||20,x=mid?m.x+m.w/2:m.x+30,al=mid?'center':'left';
-    const words=(c,sc,a)=>{if(m.sub){T(m.label,x,cy-9,fs,c,al,a,700,m.serif?FB:FT);T(m.sub,x,cy+14,14,sc,al,a*.95,500)}else T(m.label,x,cy+1,fs,c,al,a,m.serif?600:700,m.serif?FB:FT)};
+    const h=m.hq||0,mid=!m.left&&m.w<=440,col=m.locked?(MINF?'#b8ab97':'#8b7d6c'):BONE,cy=m.y+m.h/2,fs=m.fs||20,x=mid?m.x+m.w/2:m.x+30,al=mid?'center':'left';
+    const words=(c,sc,a)=>{if(m.sub){T(m.label,x,cy-(MINF?12:9),fs,c,al,a,700,m.serif?FB:FT);T(m.sub,x,cy+(MINF?16:14),14,sc,al,a*.95,500)}else T(m.label,x,cy+1,fs,c,al,a,m.serif?600:700,m.serif?FB:FT)};
     ctx.save();ctx.translate((1-e)*(mid?0:-46)+(mid?0:Math.sin(VT*1.1+i)*1.6),(1-e)*(mid?16:0)+Math.sin(VT*1.7+i*1.1)*1.7*(1-h));
-    if(h<.98){ctx.save();ctx.translate(1.4,1.6);words(INK,INK,e*.8);ctx.restore();words(col,m.locked?'#7d7061':'#cdbfa6',e)}
+    if(h<.98){ctx.save();ctx.translate(1.4,1.6);words(INK,INK,e*.8);ctx.restore();words(col,m.locked?(MINF?'#a99d8b':'#7d7061'):'#cdbfa6',e)}
     if(!mid){ctx.globalAlpha=.22*e;ctx.fillStyle=BONE;ctx.fillRect(m.x,m.y+m.h+3,m.w*e,1.2);ctx.globalAlpha=1}
     if(h>.01){const w=(m.w+24)*Ez.out(h);ctx.beginPath();if(mid)ctx.rect(m.x+m.w/2-w/2,m.y-12,w,m.h+28);else ctx.rect(m.x-12,m.y-12,w,m.h+28);ctx.clip();
       ctx.translate(h*3,-h*2);paper(m.x,m.y,m.w,m.h,BONE,m.col||C.cyan,6,i+2);words(INK,'#5a4a3e',1)}
@@ -125,8 +135,8 @@ function offerSkills(i,cb){
   G.scene='skill';G.skillT=0;menu([]);G.skillBoss=i;G.skillCb=cb;Music.play('calm');
   const pool=SKPOOL[i].filter(id=>!G.skills.includes(id)),offer=shuffle(pool.slice()).slice(0,3);
   if(!offer.length){cb();return}
-  const w=270,gap=24,x0=(W-(offer.length*w+(offer.length-1)*gap))/2;
-  menu(offer.map((id,j)=>({x:x0+j*(w+gap),y:186,w,h:320,col:SK[id].col,id,draw:drawSkillCard,cb:()=>{
+  const w=MINF?300:270,gap=MINF?12:24,x0=(W-(offer.length*w+(offer.length-1)*gap))/2;
+  menu(offer.map((id,j)=>({x:x0+j*(w+gap),y:MINF?136:186,w,h:MINF?440:320,col:SK[id].col,id,draw:drawSkillCard,cb:()=>{
     const k=SK[id];G.skills.push(id);if(k.act)G.active=id;S=calcStats();P.hp=S.masks;A.win();G.flash=.5;burst(x0+j*(w+gap)+w/2,330,k.col,50,420,1,4);G.skillCb();}})));
 }
 function drawSkillCard(m,hv,i){
@@ -134,8 +144,8 @@ function drawSkillCard(m,hv,i){
   ctx.save();ctx.translate(m.x+m.w/2,m.y+90);ctx.fillStyle=INK;ctx.beginPath();for(let q=0;q<=30;q++){const a=q/30*TAU,r=46+((q*13)%5);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill();ctx.scale(2.3,2.3);ctx.rotate(Math.sin(G.t*2+i)*.05);skillIcon(k,0,0,1);ctx.restore();
   if(k.act)T(actives().length?(TOUCH?'DOM  ·  TROCAR':'ESPAÇO  ·  Q TROCA'):TOUCH?'DOM':'ESPAÇO',m.x+m.w/2,m.y+24,13,'#a5301f','center',1,700,FT);
   T(k.n,m.x+m.w/2,m.y+158,23,INK,'center',1,800,FT);
-  const ln=wrapChars(parseAcc(k.d),m.w-36,14);drawRuns(ln,m.x+m.w/2,m.y+190,20,14,999,'#3a2e27','#a5301f','center');
-  const vf=wrapChars(parseAcc(k.f),m.w-36,13);drawRuns(vf,m.x+m.w/2,m.y+m.h-62+(1-(TOUCH?1:hq))*14,18,13,999,'#8a3424',INK,'center',TOUCH?1:hq);ctx.globalAlpha=1;
+  const ln=wrapChars(parseAcc(k.d),m.w-(MINF?20:36),14);drawRuns(ln,m.x+m.w/2,m.y+190,20,14,999,'#3a2e27','#a5301f','center');
+  const vf=wrapChars(parseAcc(k.f),m.w-36,13);drawRuns(vf,m.x+m.w/2,m.y+m.h-(MINF?78:62)+(1-(TOUCH?1:hq))*14,18,13,999,'#8a3424',INK,'center',TOUCH?1:hq);ctx.globalAlpha=1;
   ctx.restore();
 }
 function useActive(){
@@ -281,9 +291,9 @@ const CREDITS=[
   ['SONS E CÓDIGO','Efeitos sonoros, cutscenes e arte gerados por código neste jogo.']
 ];
 function drawCredits(){
-  ctx.fillStyle='rgba(17,13,14,.985)';ctx.fillRect(0,0,W,H);TG('CRÉDITOS',W/2,80,36,C.cyan,'center');
-  let y=150;for(const[h,t]of CREDITS){if(h){y+=14;T(h,W/2,y,14,C.yellow,'center',1,700,FT);y+=26}const ln=wrapChars(parseAcc(t),800,15);drawRuns(ln,W/2,y,22,15,999,'#dad8c5',C.cyan,'center');y+=ln.length*22+4}
-  flame(W/2,H-36,5,C.yellow,G.t);
+  ctx.fillStyle='rgba(17,13,14,.985)';ctx.fillRect(0,0,W,H);const c=MINF>0;TG('CRÉDITOS',W/2,c?40:80,36,C.cyan,'center'); // no celular: linhas mais largas e juntas
+  let y=c?84:150;for(const[h,t]of CREDITS){if(h){y+=c?6:14;T(h,W/2,y,14,C.yellow,'center',1,700,FT);y+=c?25:26}const ln=wrapChars(parseAcc(t),c?930:800,15);drawRuns(ln,W/2,y,22,15,999,'#dad8c5',C.cyan,'center');y+=c?ln.length*MINF*1.2:ln.length*22+4}
+  if(!c)flame(W/2,H-36,5,C.yellow,G.t);
 }
 function drawStats(){
   drawBg('rain');const e=ENDINGS[G.ending],a=Math.min(1,E.t);ctx.globalAlpha=a;

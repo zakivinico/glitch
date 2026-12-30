@@ -8,7 +8,8 @@ const dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const C={pink:'#d24b2e',cyan:'#8fc4b2',lime:'#a3a04e',yellow:'#eec463',orange:'#db8f32',violet:'#a984a6',red:'#c23a2c',blue:'#5f8a9c',green:'#a3a04e',white:'#f1e6cd'};
 const INK='#120e0d',BONE='#f1e6cd',PAPER='#e4d6b8';
 const FT='"Londrina Solid","Arial Narrow",Arial,sans-serif',FB='"Alegreya",Georgia,serif';
-const font=(s,w=500,f=FB)=>f===FT?`${w>=700?900:400} ${s*1.2}px ${f}`:`${w} ${s*1.1}px ${f}`;
+let MINF=0; // menor letra, em unidades do jogo: só no celular deitado, para nunca passar de 12 px para baixo na tela
+const font=(s,w=500,f=FB)=>f===FT?`${w>=700?900:400} ${Math.max(s*1.2,MINF)}px ${f}`:`${w} ${Math.max(s*1.1,MINF)}px ${f}`;
 function hexA(h,a){if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=clamp(t,0,1);return Math.hypot(px-(ax+dx*t),py-(ay+dy*t))}
@@ -27,11 +28,13 @@ let TOUCH=false;
 
 /* ---------- tela ---------- */
 let QS=1; // escala de resolução: cai sozinha em aparelho lento
+const CEL=matchMedia('(pointer:coarse)'),GIRE=matchMedia('(orientation:portrait) and (pointer:coarse)'); // aparelho de toque; em pé, o jogo espera
 function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,2)*QS,sc=Math.min(innerWidth/W,innerHeight/H);
   const cw=Math.floor(W*sc),ch=Math.floor(H*sc);
   cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.left=((innerWidth-cw)/2)+'px';cv.style.top=((innerHeight-ch)/(TOUCH&&innerHeight>innerWidth?4:2))+'px';
   cv.width=Math.floor(cw*dpr);cv.height=Math.floor(ch*dpr);
+  MINF=(TOUCH||CEL.matches)&&innerWidth>innerHeight?12*W/cw:0;
 }
 addEventListener('resize',resize);resize();
 
@@ -48,11 +51,11 @@ addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>4&&performance.now()-TP.wh>22
 const TP={id:null,x:0,y:0,wh:0};
 const inCombat=()=>G.scene==='fight'&&(F.state==='play'||F.state==='enter')&&!G.paused&&!OV.kind;
 function setTouch(v){if(TOUCH===v)return;TOUCH=v;resize()}
-function touchMove(e){if(e.pointerId!==TP.id)return;
+function touchMove(e){if(e.pointerId!==TP.id||GIRE.matches)return;
   if(inCombat()){const w=cv.getBoundingClientRect().width,k=W/w*1.35;In.mx=clamp(In.mx+(e.clientX-TP.x)*k,0,W);In.my=clamp(In.my+(e.clientY-TP.y)*k,0,H);TP.x=e.clientX;TP.y=e.clientY}
   else{TP.x=e.clientX;TP.y=e.clientY;mapMouse(e)}}
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;setTouch(true);A.init();
-  if(e.target.closest&&e.target.closest('#pad'))return;
+  if(GIRE.matches||e.target.closest&&e.target.closest('#pad'))return;
   if(TP.id!==null&&inCombat())return;
   TP.id=e.pointerId;TP.x=e.clientX;TP.y=e.clientY;
   if(!inCombat()){mapMouse(e);In.click=true}});

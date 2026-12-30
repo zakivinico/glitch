@@ -14,7 +14,7 @@ function wrapChars(chars,maxW,size){
   }
   if(line.length)lines.push(line);return lines}
 function drawRuns(lines,x,y,lh,size,shown,base,acc,al,ga=1){
-  ctx.font=font(size);ctx.textBaseline='middle';ctx.textAlign='left';if(ga!==1)ctx.globalAlpha=ga;let n=0,tot=0;for(const l of lines)tot+=l.length;
+  ctx.font=font(size);ctx.textBaseline='middle';ctx.textAlign='left';if(MINF)lh=Math.max(lh,MINF*1.2);if(ga!==1)ctx.globalAlpha=ga;let n=0,tot=0;for(const l of lines)tot+=l.length;
   const live=shown<tot,TAIL=6; // as últimas letras ainda estão caindo no papel
   for(const ln of lines){const n0=n,vis=clamp(Math.ceil(shown-n),0,ln.length);n+=ln.length;if(vis<=0)continue;
     let cx=x;if(al==='center')cx=x-ctx.measureText(ln.map(c=>c.ch).join('')).width/2;
@@ -108,7 +108,7 @@ function bubble(txt){bubbles.length=0;bubbles.push({t:0,txt,chars:parseAcc(txt),
 function drawBubbles(){
   for(const b of bubbles){
     if(!b.lines)b.lines=wrapChars(b.chars,236,17);
-    const w=270,h=b.lines.length*24+22,x=W-w-22+(1-Ez.back(clamp(b.t/.4,0,1)))*300,y=70,a=Math.min(1,(b.life-b.t)*3,b.t*8+.2);
+    const w=270,h=b.lines.length*Math.max(24,MINF*1.2)+22,x=W-w-22+(1-Ez.back(clamp(b.t/.4,0,1)))*300,y=70,a=Math.min(1,(b.life-b.t)*3,b.t*8+.2);
     ctx.save();ctx.globalAlpha=a;
     ctx.fillStyle=PAPER;ctx.beginPath();ctx.moveTo(x+4,y+h*.4);ctx.lineTo(x-16,y+h*.58);ctx.lineTo(x+4,y+h*.72);ctx.fill();paper(x,y,w,h,PAPER,b.col,6,5);ctx.restore();ctx.globalAlpha=a;
     drawRuns(b.lines,x+16,y+24,24,17,b.t*48,INK,'#a5301f','left');ctx.globalAlpha=1}

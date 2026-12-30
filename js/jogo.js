@@ -280,6 +280,7 @@ function frame(ts){
   requestAnimationFrame(frame);
   const now=ts/1000;watchSpeed(now-(last||now));let dt=Math.min(.033,now-(last||now));last=now;
   syncPad();
+  if(GIRE.matches){G.graceT=-9;autoPause();In.l=In.r=In.kz=In.kx=false;TP.id=null;Music.update(dt);clearIn();return} // em pé: tudo parado atrás do aviso
   if(G.paused||OV.kind){VT+=dt;Music.update(dt);G.shake=0;G.flash=0;G.glitch=0;G.aberr=0;updateMenu(dt,OV);clearIn();render();return}
   if(G.hitstop>0){G.hitstop-=dt;dt*=.12}
   else if(G.slowmo>0){G.slowmo-=dt;dt*=.35}

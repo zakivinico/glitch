@@ -18,3 +18,9 @@ html,body{touch-action:none;overscroll-behavior:none}
 #bP{--k:#e4d6b8;width:46px;height:46px;right:max(10px,env(safe-area-inset-right));top:10px}
 #bK{--k:#e4d6b8;width:64px;height:46px;border-radius:12px;right:max(10px,env(safe-area-inset-right));bottom:14px}
 @media (orientation:portrait){#bF{bottom:60px}#bS{bottom:60px;right:108px}#bA{bottom:70px;right:206px}#bK{bottom:60px}#bE{right:14px;bottom:158px}}
+/* deitado: o CLARÃO vai para a faixa da esquerda, fora do jogo; encolhe (até 44 px) onde a faixa é estreita */
+@media (orientation:landscape){#bE{--f:calc((100vw - 150vh)/2);--d:clamp(44px,calc(var(--f) - 2px),72px);width:var(--d);height:var(--d);right:auto;left:max(env(safe-area-inset-left),clamp(0px,calc(var(--f) - var(--d)),10px));bottom:14px;font-size:clamp(12px,calc(var(--d)*.21),15px)!important}}
+@media (orientation:landscape) and (max-aspect-ratio:3/2){#bE{bottom:96px}}
+/* em pé, em aparelho de toque: só o aviso */
+#gire{display:none}
+@media (orientation:portrait) and (pointer:coarse){#gire{display:flex;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;padding:24px;text-align:center;background:#e4d6b8;color:#120e0d;font:900 40px "Londrina Solid","Arial Narrow",Arial,sans-serif}}

@@ -43,5 +43,5 @@ function drawTitle(){
     if(t>.35&&t<.85){const k=(t-.35)/.5;for(let i=0;i<9;i++){const q=Math.max(0,k-i*.05);dGlow(lerp(120,214,q),lerp(262,205,q)+rnd(-2,2),16-i,C.yellow,.8*(1-i/9))}}
     if(t>.8){const h=s>0?clamp(s/.9,0,1):0,e=Ez.io(h),x=lerp(f.x,P.x,e),y=lerp(f.y,P.y,e)-Math.sin(h*Math.PI)*90,up=Ez.back(clamp((t-.8)/.4,0,1));dGlow(x,y-6,120*up,C.yellow,.7);if(h<1)flame(x,y,11*up,lerpCol(C.yellow,C.cyan,e),t,0)}
   }
-  if(s>1){const rc=loadRec();if(rc.score)T('maior luz  '+rc.score+'    '+rc.ranks.map(r=>r||'·').join(' '),cx,H-22,15,C.yellow,'center',seg(s,1.3,.6)*.75,700,FT)}
+  if(s>1){const rc=loadRec();if(rc.score)T('maior luz  '+rc.score+'    '+rc.ranks.map(r=>r||'·').join(' '),cx,MINF?26:H-22,15,C.yellow,'center',seg(s,1.3,.6)*.75,700,FT)}
   }
