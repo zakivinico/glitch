@@ -237,6 +237,7 @@ function drawDead(){
 function loadEnds(){try{return JSON.parse(localStorage.getItem('glitch_ends')||'[]')}catch(_){return[]}}
 function saveEnd(e){try{const a=loadEnds();if(!a.includes(e)){a.push(e);localStorage.setItem('glitch_ends',JSON.stringify(a))}}catch(_){}}
 function startFinal(){
+  if(G.outcomes[2]===MESA_SAIDA){irCena('mesa',{saida:true});return} // sair do jogo: ver js/mesa.js
   G.scene='final';G.finalT=0;Music.play('title');const k=G.karma;
   menu([
     {x:W/2-300,y:360,w:600,h:60,label:'FICAR NO LUGAR DELE',sub:'Sentar no trono e prender a Teima em você.',col:C.cyan,cb:()=>startEnding('selo')},
@@ -274,7 +275,7 @@ const ENDINGS={
 };
 const AVELIM={art:'alvorada',p:{k:'luz'},title:'AVELIM',tcol:C.yellow,text:'Avelim nunca ouviu a Teima: dormia com as mãos nos ouvidos. Acendeu uma lanterna por noite, até os oitenta e um anos. A última rolou da janela para o trigo. *O que saiu dela foi você.*'};
 function startEnding(e){
-  G.ending=e;saveEnd(e);wipeSave();const E_=ENDINGS[e];menu([]);
+  G.ending=e;saveEnd(e);evento('final',e);wipeSave();const E_=ENDINGS[e];menu([]);
   playCut(e==='luz'&&memN()===9?[E_.slides[0],E_.slides[1],AVELIM,E_.slides[2]]:E_.slides,()=>{G.scene='end';E={st:'epi',t:0};Music.play(E_.mus);say(E_.epi,()=>{E.st='stats';E.t=0;menu([{x:W/2-190,y:560,w:380,h:46,label:'JOGAR DE NOVO',col:C.cyan,fs:18,cb:toTitle}])},'center')},E_.mus);
 }
 const CREDITS=[

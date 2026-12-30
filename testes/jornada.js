@@ -44,9 +44,10 @@ window.T_={
       else if(s==='result'){g.In.key=n%10===0;g.step(1)}
       else if(s==='skill'){const i=o.act?Math.max(0,g.UI.items.findIndex(m=>g.SK[m.id].act)):0;this.clickMenu(i)}
       else if(s==='final'){const i=o.final;if(g.UI.items[i].locked)return{erro:'final travado',karma:g.G.karma};this.clickMenu(i)}
+      else if(s==='mesa'){return{ok:true,end:'mesa',karma:g.G.karma,cenas:[...seen].join(' ')}}
       else if(s==='end'){if(g.E().st==='stats'){g.render();return{ok:true,end:g.G.ending,karma:g.G.karma,tempo:Math.round(g.G.time),mem:g.G.mem.length,mortes:g.G.deaths,golpes:g.G.hits,skills:g.G.skills.join(),porChefe:g.G.deathsBoss.join(),cenas:[...seen].join(' ')}}g.In.click=n%10===0;g.step(1)}
       else if(s==='fight'&&f==='dead'){deaths++;if(o.maxDeaths&&deaths>=o.maxDeaths)return{desistiu:true,chefe:g.G.bi,hp:Math.round(g.boss.hp/g.boss.max*100),mortes:deaths};g.step(30);this.clickMenu(o.ajuda&&g.UI.items.length===3?1:0)}
-      else if(s==='fight'&&(f==='dlg'||f==='choice')){if(D)this.clickMenu(f==='choice'?choice:(o.reply??0));else{g.In.click=n%6===0;g.step(1)}}
+      else if(s==='fight'&&(f==='dlg'||f==='choice')){if(D)this.clickMenu(f==='choice'?(g.G.bi===2&&o.ultimo!==undefined?{mercy:0,devour:1,fight:2}[o.ultimo]:choice):(o.reply??0));else{g.In.click=n%6===0;g.step(1)}}
       else if(s==='fight'&&f==='play'){const c=this.dodge();const P=g.P;
         if(P.en<12)this.rest=true;if(P.en>55)this.rest=false;
         g.In.l=!this.rest&&Math.abs(P.x-g.boss.x)<170;g.In.r=c>55&&P.en>8;if(o.act&&n%7===0&&!this.rest&&P.en>45&&(c>50||o.god))g.In.key=true;if(o.act&&n%400===0)g.In.swap=true;

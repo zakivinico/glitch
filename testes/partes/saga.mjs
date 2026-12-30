@@ -1,0 +1,4 @@
+export default({ok})=>[
+ ['registro',ok+`localStorage.removeItem('glitch_saga');SAGA=lerSaga();let u=0,d=0;CENAS.prova={go:x=>u=x,update:()=>u++,draw:()=>d++,pausa:true};irCena('prova',5);g.step(3);g.render();ok(u===8&&d===1,'cena '+u+' '+d);g.setPaused(true);ok(g.G.paused,'pausa');g.setPaused(false);delete CENAS.prova;
+ PAPEIS.push({id:'prova',jogo:1,n:'X',t:'x'});ok(acharPapel('prova')&&!acharPapel('prova')&&lerSaga().papeis.includes('prova'),'papel guardado uma vez');PAPEIS.pop();
+ g.resetRun();g.startEnding('luz');ok(lerSaga().g1&&lerSaga().finais[0]==='luz','final anotado');for(const r of['{','{"v":9}','{"v":1,"papeis":3}']){localStorage.setItem('glitch_saga',r);ok(Array.isArray(lerSaga().papeis),'saga corrompida '+r)}localStorage.removeItem('glitch_saga');g.toTitle();return{ok:true}`]];

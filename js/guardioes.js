@@ -238,41 +238,7 @@ function mkAlva(){return{id:1,name:'OZMINDA',sub:'A VIGIA DA LANTERNA',col:C.cya
     const tg=(this.t%5.5)<.16?.12:1;this.open=lerp(this.open,tg,1-Math.exp(-25*dt))},
   weak(){return{x:this.ix,y:this.iy,r:36}},
   hitTest(x,y){if(dist(x,y,this.ix,this.iy)<36)return 2;const a=(x-this.x)/205,c=(y-this.y)/105;return a*a+c*c<1?1:0},
-  draw(){const b=this,t=b.t,x=b.x,y=b.y;ctx.save();ctx.translate(x,y);
-    ctx.globalCompositeOperation='source-over';dGlow(0,0,360,C.cyan,.17);
-    ctx.strokeStyle=C.cyan;ctx.lineWidth=2;
-    for(let i=0;i<14;i++){const a=i/14*TAU+t*.15;ctx.globalAlpha=.1+.07*Math.sin(t*2+i);ctx.beginPath();ctx.moveTo(Math.cos(a)*120,Math.sin(a)*120);ctx.lineTo(Math.cos(a)*420,Math.sin(a)*420);ctx.stroke()}
-    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-    for(const s of[-1,1]){
-      const tips=[[330,-190],[395,-95],[410,10],[370,112],[295,178]];
-      tips.forEach(([tx,ty],k)=>{const fl=Math.sin(t*1.3+k+s)*10;
-        const p=()=>{ctx.beginPath();ctx.moveTo(s*120,-8+k*8);ctx.quadraticCurveTo(s*tx*.5,ty*.3-34+fl,s*tx,ty+fl);ctx.quadraticCurveTo(s*tx*.62,ty*.72+34,s*140,24+k*8);ctx.closePath()};
-        cut(p,`rgba(143,196,178,${.07+k*.012})`,k%2?C.cyan:'#dfe0c8',2)});
-      const ex=s*300,ey=-30;ctx.globalCompositeOperation='source-over';
-      for(let r=3;r>0;r--){ctx.strokeStyle=r===2?C.pink:C.cyan;ctx.globalAlpha=.8;ctx.lineWidth=3;ctx.beginPath();ctx.arc(ex,ey,r*9+Math.sin(t*2)*2,0,TAU);ctx.stroke()}
-      dGlow(ex,ey,34,'#f1e6cd',.5);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-      ctx.save();ctx.strokeStyle=C.pink;ctx.lineWidth=3;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.7+.3*Math.sin(t*4+s);
-      ctx.beginPath();ctx.moveTo(s*190,-80);ctx.lineTo(s*230,-52);ctx.lineTo(s*214,-20);ctx.lineTo(s*262,12);ctx.lineTo(s*246,48);ctx.stroke();ctx.restore();
-      const an=()=>{ctx.beginPath();ctx.moveTo(s*30,-100);ctx.bezierCurveTo(s*70,-130,s*110,-150,s*100+Math.sin(t*2)*6,-168)};neon(C.cyan,2.5,an);
-      for(let k=0;k<3;k++){const tn=()=>{ctx.beginPath();ctx.moveTo(s*(40+k*26),70+k*6);ctx.quadraticCurveTo(s*(70+k*34),130+Math.sin(t*2+k)*14,s*(60+k*48),190+Math.sin(t*1.7+k)*12)};neon(k%2?C.pink:C.cyan,1.8,tn);
-        ctx.globalCompositeOperation='source-over';dGlow(s*(60+k*48),190+Math.sin(t*1.7+k)*12,10,C.cyan,.9);ctx.globalCompositeOperation='source-over'}
-    }
-    ctx.globalCompositeOperation='source-over';
-    for(let r=0;r<2;r++){ctx.save();ctx.rotate(t*(r?-.5:.35));ctx.strokeStyle=r?C.pink:C.cyan;ctx.globalAlpha=.75;ctx.lineWidth=r?2:3;ctx.setLineDash(r?[30,16]:[8,14,60,14]);ctx.beginPath();ctx.arc(0,0,r?168:190,0,TAU);ctx.stroke();ctx.restore()}
-    ctx.setLineDash([]);ctx.globalCompositeOperation='source-over';
-    for(let i=0;i<9;i++){const a=t*.9+i/9*TAU,R=232+Math.sin(t*2+i)*8;ctx.fillStyle=RGB[i%3];ctx.fillRect(Math.cos(a)*R-5,Math.sin(a)*R*.62-5,10,10)}
-    const op=b.open,eye=()=>{ctx.beginPath();ctx.moveTo(-215,0);ctx.quadraticCurveTo(0,-240*op,215,0);ctx.quadraticCurveTo(0,240*op,-215,0);ctx.closePath()};
-    eye();ctx.fillStyle='#111515';ctx.fill();
-    ctx.save();eye();ctx.clip();
-    const g=ctx.createRadialGradient(0,0,10,0,0,220);g.addColorStop(0,'#5b766b');g.addColorStop(1,'#111616');ctx.fillStyle=g;ctx.fillRect(-220,-130,440,260);
-    ctx.fillStyle='rgba(143,196,178,.07)';for(let yy=-130;yy<130;yy+=6)ctx.fillRect(-220,yy,440,2);
-    const ix=clamp((P.x-x)/6,-60,60),iy=clamp((P.y-y)/12,-26,26);b.ix=x+ix;b.iy=y+iy;
-    ctx.globalCompositeOperation='source-over';const off=4+b.glow*8;
-    dGlow(ix-off,iy,96,C.red,.9);dGlow(ix,iy,96,C.green,.9);dGlow(ix+off,iy,96,C.blue,.9);ctx.globalCompositeOperation='source-over';
-    ctx.strokeStyle='#f1e6cd';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ix,iy,72,0,TAU);ctx.stroke();ctx.globalAlpha=1;
-    ctx.save();ctx.translate(ix,iy);ctx.rotate(Math.PI/4+Math.sin(t)*.05);ctx.fillStyle='#0f0c0b';ctx.fillRect(-26,-26,52,52);ctx.strokeStyle='#f1e6cd';ctx.lineWidth=2;ctx.strokeRect(-26,-26,52,52);ctx.restore();
-    if(Math.sin(t*7)>.6){ctx.fillStyle=pick(RGB);ctx.fillRect(ix+rnd(-30,30),iy+rnd(-30,30),rnd(4,14),3)}
-    ctx.restore();neon(C.cyan,4,eye);ctx.restore()},
+  draw(){drawOz(this)},
   attacks:[[a2_spiral,a2_fan,a2_moths],[a2_beams,a2_dead,a2_tears,a2_fan,a2_moths],[a2_rotor,a2_dead,a2_spiral,a2_tears,a2_beams,a2_moths]],
   quips:['Cuidado. Isso que você quebrou tinha oitocentos anos.','Eu ainda poderia fechar os olhos. É isso que me ofende.'],
   idle:['Fale mais alto. Eu enxergo pelo som.','Fui bonita. Digo isso como quem informa a hora.','Você cheira a trigo. Há quanto tempo não chove lá fora?','Não me poupe. Ninguém me poupou.'],
