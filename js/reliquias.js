@@ -1,7 +1,7 @@
 'use strict';
 /* GLITCH — relíquias: o que cada guardião guardava. Objetos 3D para virar na mão; ao virar, um plano curto mostra o que ele fazia (js/cenas3d.js) */
 const RELIQ=[
-  {n:'A CHAVE DO PORTÃO',c:C.orange,a:'Bragamonte a usava no pescoço, por dentro da armadura, *onde ninguém pudesse ver*.',ins:[],plano:['pChave',6.2],b:'*Ele sempre soube disso.*',py:-14,pz:15,fs:21},
+  {n:'A CHAVE DO PORTÃO',c:C.orange,a:'Bragamonte a usava no pescoço, por dentro da armadura, *onde ninguém pudesse ver*.',ins:[],plano:['pChave',6.2],b:'Ele podia ter aberto naquela noite, ou em qualquer outra. *Ele sempre soube disso.*',py:-14,pz:15,fs:21},
   {n:'A LANTERNA VIGIADA',c:C.cyan,a:'Ozminda olhou para ela por trezentos anos. Nunca pôde ler *o que estava escrito atrás*.',ins:['AVELIM','6 ANOS','DEIXAR ACESA'],plano:['pVela',5.6],b:'O rei não contou a ela *o que vigiava*.',py:0,pz:73,fs:17},
   {n:'A CAIXA DO REI',c:'#a984a6',a:'Uma caixa de música, *escondida sob o manto*.',ins:['PAREI AQUI.','CANTE O RESTO.'],plano:['pCaixa',5.6],b:'A letra é de Ermengar. Ele sabia como acabar com a Teima. *Só não conseguia fazer isso sozinho.*',py:44,pz:91,fs:23}];
 const REL3=[()=>{const o='#b8863a',l=[];for(let i=0;i<10;i++){const a=i/10*TAU;l.push(...poe([bloco(46,18,20,0,0,0,o)],Math.cos(a)*62,-128+Math.sin(a)*62,0,1,0,0,a+Math.PI/2))}

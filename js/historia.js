@@ -185,7 +185,7 @@ const POST={0:{kill:'Dentro da armadura só há uma lâmpada acesa e *quarenta e
   1:{kill:'Ozminda não se protege. Só vira o rosto para onde antes estava a luz.',mercy:'Ozminda dorme no salão escuro. Pela primeira vez, a cidade tem *uma noite de verdade*.',devour:'Sem a lanterna, o salão some. Você brilha mais do que antes e *já não vê o próprio rastro*.'},
   2:'O manto fica no trono. Do outro lado da parede, alguém repete, baixinho, *o começo de uma canção*.'};
 /* o que a apresentação em 3D já mostrou não se repete na conversa: 0 = sai, texto = versão curta. Quem pulou a cena ouve tudo */
-const JA_VISTO=[{0:0,1:0,3:0,4:0},{0:0,1:0,3:0,4:'O rei não mentiu. Disse que eu perderia a vista. Eu perguntei em quanto tempo.'},{0:0,1:0,3:'Contam que me sacrifiquei.',4:0}];
+const JA_VISTO=[{0:0,1:0,4:0},{0:0,1:0,3:0,4:'O rei não mentiu. Disse que eu perderia a vista. Eu perguntei em quanto tempo.'},{0:0,1:0,3:'Contam que me sacrifiquei.',4:0}];
 function buildIntro(i){
   const b=boss,L=LORE[i],sp0=b.intro.find(x=>x.w),arr=b.intro.slice();
   arr.splice(L.soulAt,0,{w:b.name,c:b.col,p:sp0.p,t:L.soul[G.soul.type]});

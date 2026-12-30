@@ -37,7 +37,7 @@ function mirTurn(i){if(CR.st!=='mir')return;const m=CR.m[i];m.v=1-m.v;CR.rot++;A
 function crossUpdate(dt){
   CR.t+=dt;CR.rt+=dt;CR.tt+=dt;parUpdate(dt);fliesUpdate(dt,Math.abs(crVel())*3);updatePlayer(dt,false);updateFx(dt);if(CR.over)return;
   if(In.skip){crossEnd(true);return}
-  const go=(In.click||In.key);if(CR.ver&&(CR.ver-=dt)<=0){CR.ver=0;c3Plano('pTranca','',5.4,()=>{if(C3.sem)return;crossEnd()});return} // a última porta: as mãos de um lado, a tranca do outro
+  const go=(In.click||In.key);if(CR.ver&&(CR.ver-=dt)<=0){CR.ver=0;c3Plano('pTranca','*Está trancada por dentro.*',5.4,()=>{if(C3.sem)return;crossEnd()});return} // a última porta: as mãos de um lado, a tranca do outro
   if(CR.st==='walk'){const d=6.4;if(!CR.i){const pos=crPos();for(let k=0;k<9;k++){const x=500+k*330-pos;if(x<P.x&&!(CR.wl||(CR.wl=[]))[k]){CR.wl[k]=G.t;if(x>-40)A.mote(k)}}}
     if(go&&CR.t>.5){if(!crRead())CR.tt=99;else CR.t=Math.max(CR.t,d)}
     if(CR.t>=d){if(CR.i){crSay('Nos patamares há cacos dos vitrais de Ozminda. *Gire os espelhos* e leve a luz até a porta, passando pelas velas.');mirLoad()}else{crSay('Cada lanterna guarda um nome. *Escute a ordem* em que elas se acendem e toque nelas na mesma ordem.');lampRound()}}
