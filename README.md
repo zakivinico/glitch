@@ -12,7 +12,9 @@ Você é a chama de uma lanterna que se quebrou no trigal. O jogo tem uma batalh
 
 ## Jogar no seu computador
 
-Precisa de um servidor local, porque o navegador não carrega tudo direto do disco:
+No Windows, com Python instalado, dê dois cliques em `abrir-glitch-teste.bat`: o jogo abre no navegador e a janela preta fica aberta enquanto você joga.
+
+Em qualquer sistema, use um servidor local, porque o navegador não carrega tudo direto do disco:
 
 ```
 python -m http.server 8123
